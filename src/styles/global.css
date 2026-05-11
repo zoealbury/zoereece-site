@@ -1,0 +1,30 @@
+:root {
+    --color-paper:    #F5F0E6;
+    --color-ink:      #2C1F14;
+    --color-rose:     #C4426A;
+    --color-banana:   #F2D44E;
+    --color-cerulean: #5B9BD5;
+    --color-muted:    #7a6e5e;
+    --font-heading:   'Lora', Georgia, serif;
+    --font-body:      'DM Sans', system-ui, sans-serif;
+  }
+  
+  *, *::before, *::after { box-sizing: border-box; }
+  
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin: 0;
+  }
+  
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    line-height: 1.15;
+    font-weight: 600;
+  }
+  
+  a { color: var(--color-rose); }
+  a:hover { color: var(--color-ink); }
