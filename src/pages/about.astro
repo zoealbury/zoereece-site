@@ -447,16 +447,26 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* ── Mobile ───────────────────────────────────────── */
-  @media (max-width: 640px) {
+  @media (max-width: 768px) {
     .intro {
       padding: 3rem 0 2rem;
     }
 
+    /* Photo: centered, capped height — not full-width portrait */
     .photo-pin {
       float: none;
-      width: 100%;
-      margin: 0 0 1.75rem;
-      transform: rotate(1deg);
+      width: 180px;
+      margin: 0 auto 2rem;
+      transform: rotate(1.5deg);
+    }
+
+    .photo-pin img {
+      aspect-ratio: 3 / 4;
+      max-height: 220px;
+    }
+
+    .intro-text {
+      text-align: left;
     }
 
     .map-wrap {
