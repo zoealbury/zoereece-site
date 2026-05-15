@@ -1,0 +1,792 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import index from '../../data/playlists-index.json';
+
+// ── Chart constants ───────────────────────────────────────────────────────────
+const VB_W = 640, VB_H = 120, PAD = 20;
+const DATA_W = VB_W - PAD * 2;
+const DATA_H = VB_H - PAD * 2;
+
+// ── Data ranges ───────────────────────────────────────────────────────────────
+const TEMPO_MIN = 105.5, TEMPO_MAX = 151.5;
+const DANCE_MIN = 0.405, DANCE_MAX = 0.521;
+const POP_MIN   = 13,    POP_MAX   = 60;
+const MAJOR_CHART_MIN = 0.5, MAJOR_CHART_MAX = 1.0;
+
+function norm(v: number, min: number, max: number) {
+  return Math.max(0, Math.min(1, (v - min) / (max - min)));
+}
+function barW(v: number, min: number, max: number) {
+  return (norm(v, min, max) * 100).toFixed(1);
+}
+function pctRank(val: number, arr: number[]) {
+  return arr.filter(v => v <= val).length / arr.length;
+}
+function colorFromRank(r: number) {
+  if (r < 0.33) return '#C85A3A';
+  if (r < 0.66) return '#D4A847';
+  return '#5B8FA8';
+}
+
+const sortedMajors = [...index].map(p => p.majorPercentage).sort((a,b) => a-b);
+const sortedDance  = [...index].map(p => p.avgDanceability).sort((a,b) => a-b);
+const sortedPop    = [...index].map(p => p.avgPopularity).sort((a,b) => a-b);
+
+// ── Chart points (4 lines) ────────────────────────────────────────────────────
+const chartPoints = index.map((p, i) => {
+  const x      = PAD + (i / (index.length - 1)) * DATA_W;
+  const tempoY = PAD + (1 - norm(p.avgTempo,        TEMPO_MIN,       TEMPO_MAX))       * DATA_H;
+  const majorY = PAD + (1 - norm(p.majorPercentage, MAJOR_CHART_MIN, MAJOR_CHART_MAX)) * DATA_H;
+  const danceY = PAD + (1 - norm(p.avgDanceability, DANCE_MIN,       DANCE_MAX))       * DATA_H;
+  const popY   = PAD + (1 - norm(p.avgPopularity,   POP_MIN,         POP_MAX))         * DATA_H;
+  return { x, tempoY, majorY, danceY, popY };
+});
+
+const tempoPolyline = chartPoints.map(p => `${p.x.toFixed(1)},${p.tempoY.toFixed(1)}`).join(' ');
+const popPolyline   = chartPoints.map(p => `${p.x.toFixed(1)},${p.popY.toFixed(1)}`).join(' ');
+
+type Seg = { x1: string; y1: string; x2: string; y2: string; opacity: string };
+function buildSegs(key: 'majorY' | 'danceY'): Seg[] {
+  return chartPoints.slice(0, -1).map((p, i) => ({
+    x1: p.x.toFixed(1),              y1: chartPoints[i][key].toFixed(1),
+    x2: chartPoints[i+1].x.toFixed(1), y2: chartPoints[i+1][key].toFixed(1),
+    opacity: Math.max(0.2, Math.min(1, index[i].abCoverage)).toFixed(2),
+  }));
+}
+const brightnessSegs = buildSegs('majorY');
+const danceSegs      = buildSegs('danceY');
+
+// ── Year positions + sidebar ──────────────────────────────────────────────────
+const YEARS = [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+const yearLabelXs = YEARS.map(y => {
+  const i = index.findIndex(p => p.year === y);
+  return i === -1 ? null : { year: y, x: (PAD + (i / (index.length-1)) * DATA_W).toFixed(1) };
+}).filter(Boolean) as Array<{ year: number; x: string }>;
+
+const yearFirstSlug: Record<number, string> = {};
+for (const p of index) { if (!(p.year in yearFirstSlug)) yearFirstSlug[p.year] = p.slug; }
+
+// ── Genre visualizations ──────────────────────────────────────────────────────
+const GENRE_LIST = ['folk/country','rock','pop','hip-hop','r&b/soul','indie/alt','electronic','jazz'] as const;
+const GENRE_COLORS: Record<string,string> = {
+  'folk/country': '#D4A847', 'rock': '#C85A3A', 'pop': '#9B6BB5',
+  'hip-hop': '#3E8A6E', 'r&b/soul': '#E8826A', 'indie/alt': '#5B8FA8',
+  'electronic': '#7A9E7E', 'jazz': '#B5860D',
+};
+
+const genreRanks: number[][] = index.map(p => {
+  const f = p.topGenres.filter((g: string) => g !== 'other');
+  return GENRE_LIST.map(g => { const i = f.indexOf(g); return i === -1 ? 0 : i + 1; });
+});
+
+const G_DATA_W = 540;
+const ROW_H = 13, ROW_GAP = 2;
+const MATRIX_H = GENRE_LIST.length * (ROW_H + ROW_GAP);
+const BUMP_H = 80;
+const RANK_Y: Record<number,number> = { 1: 10, 2: 38, 3: 65 };
+
+const genreYearXs = YEARS.map(y => {
+  const i = index.findIndex(p => p.year === y);
+  return i === -1 ? null : { year: y, x: (i / (index.length - 1)) * G_DATA_W };
+}).filter(Boolean) as Array<{ year: number; x: number }>;
+
+type BumpPath = { genre: string; color: string; d: string; dots: Array<{x:number;y:number}> };
+const bumpPaths: BumpPath[] = GENRE_LIST.map((genre, gi) => {
+  const color = GENRE_COLORS[genre];
+  let d = ''; const dots: Array<{x:number;y:number}> = []; let lastP = false;
+  index.forEach((_, mi) => {
+    const rank = genreRanks[mi][gi];
+    const x = (mi / (index.length - 1)) * G_DATA_W;
+    if (rank > 0) {
+      const y = RANK_Y[rank];
+      d += lastP ? ` L ${x.toFixed(1)},${y}` : ` M ${x.toFixed(1)},${y}`;
+      dots.push({ x, y });
+      lastP = true;
+    } else { lastP = false; }
+  });
+  return { genre, color, d: d.trim(), dots };
+});
+
+// ── Genre hover data for JS ───────────────────────────────────────────────────
+const genreData = index.map((p, i) => ({
+  name: p.name,
+  description: p.description,
+  ranks: GENRE_LIST.map((_, gi) => genreRanks[i][gi]),
+}));
+
+// ── Client JS data ────────────────────────────────────────────────────────────
+const chartData = index.map(p => ({
+  slug: p.slug, name: p.name, description: p.description,
+  tempo: p.avgTempo, major: p.majorPercentage,
+  dance: p.avgDanceability, pop: p.avgPopularity,
+  coverage: p.abCoverage,
+}));
+const chartXs = chartPoints.map(p => p.x);
+---
+
+<Layout title="playlist time machine" description="Monthly Spotify playlists since December 2016 — a personal archive of music, mood, and place." ogImage="https://zoereece.dev/og-playlist.jpg">
+  <main class="playlist-page">
+    <div class="page-wrap">
+
+      <!-- ── Intro ──────────────────────────────────────────────────────── -->
+      <header class="page-intro">
+        <h1>playlist time machine</h1>
+      </header>
+
+      <!-- ── Arc Chart ─────────────────────────────────────────────────── -->
+      <section class="arc-section">
+        <div class="arc-header">
+          <div class="arc-label">how my listening has changed · dec 2016 → may 2026</div>
+          <div class="chart-toggles">
+            <button class="chart-toggle active" data-line="tempo"
+                    style="color:#C85A3A;border-color:#C85A3A">tempo</button>
+            <button class="chart-toggle active" data-line="brightness"
+                    style="color:#5B8FA8;border-color:#5B8FA8">mood</button>
+            <button class="chart-toggle active" data-line="danceability"
+                    style="color:#D4A847;border-color:#D4A847">danceability</button>
+            <button class="chart-toggle active" data-line="popularity"
+                    style="color:#5A9E7A;border-color:#5A9E7A">popularity</button>
+          </div>
+        </div>
+
+        <div class="arc-wrap">
+          <svg class="arc-svg" id="arcSvg"
+               viewBox={`0 0 ${VB_W} ${VB_H}`}
+               preserveAspectRatio="none"
+               xmlns="http://www.w3.org/2000/svg">
+
+            <text x={PAD - 4} y={PAD + 3} font-size="8" fill="rgba(30,22,18,0.35)"
+                  text-anchor="end" font-family="DM Sans, system-ui, sans-serif">high</text>
+            <text x={PAD - 4} y={PAD + DATA_H} font-size="8" fill="rgba(30,22,18,0.35)"
+                  text-anchor="end" font-family="DM Sans, system-ui, sans-serif">low</text>
+            <line x1={PAD} y1={PAD + DATA_H / 2} x2={VB_W - PAD} y2={PAD + DATA_H / 2}
+                  stroke="rgba(30,22,18,0.07)" stroke-width="0.5" />
+
+            <polyline id="line-tempo" points={tempoPolyline} fill="none"
+                      stroke="#C85A3A" stroke-width="1.5" stroke-linejoin="round" />
+            <g id="line-brightness">
+              {brightnessSegs.map(s => (
+                <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+                      stroke="#5B8FA8" stroke-width="1.5" stroke-linecap="round" opacity={s.opacity} />
+              ))}
+            </g>
+            <g id="line-danceability">
+              {danceSegs.map(s => (
+                <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+                      stroke="#D4A847" stroke-width="1.5" stroke-linecap="round" opacity={s.opacity} />
+              ))}
+            </g>
+            <polyline id="line-popularity" points={popPolyline} fill="none"
+                      stroke="#5A9E7A" stroke-width="1.5" stroke-linejoin="round" />
+
+            {yearLabelXs.map(({ year, x }) => (
+              <text x={x} y={VB_H - 3} font-size="9" fill="rgba(30,22,18,0.35)"
+                    text-anchor="middle" font-family="DM Sans, system-ui, sans-serif">{year}</text>
+            ))}
+
+            <line id="arcHairline" x1="0" y1={PAD} x2="0" y2={PAD + DATA_H}
+                  stroke="rgba(30,22,18,0.3)" stroke-width="0.5"
+                  style="display:none;pointer-events:none" />
+            <rect id="arcHover" x={PAD} y="0" width={DATA_W} height={VB_H}
+                  fill="transparent" style="cursor:crosshair" />
+          </svg>
+          <div class="arc-tooltip" id="arcTooltip" style="display:none"></div>
+        </div>
+
+        <div class="arc-footer">
+          <div class="arc-legend">
+            <div class="arc-legend-item"><span class="legend-dot" style="background:#C85A3A"></span>tempo (speed in BPM)</div>
+            <div class="arc-legend-item"><span class="legend-dot" style="background:#5B8FA8"></span>mood (% tracks in a major/upbeat key)</div>
+            <div class="arc-legend-item"><span class="legend-dot" style="background:#D4A847"></span>danceability</div>
+            <div class="arc-legend-item"><span class="legend-dot" style="background:#5A9E7A"></span>popularity (how mainstream)</div>
+          </div>
+          <div class="arc-note">lines shown relative to each other (not absolute) · fading lines = months where audio data is sparse</div>
+        </div>
+      </section>
+
+      <!-- ── Genre visualizations ───────────────────────────────────────── -->
+      <section class="genre-section">
+        <div class="genre-block">
+          <div class="genre-block-label">genre history — when did each genre appear in my top three?</div>
+          <div class="genre-chart-wrap">
+            <div class="genre-row-labels">
+              {GENRE_LIST.map(g => (
+                <div class="genre-row-label" style={`color:${GENRE_COLORS[g]}`}>{g}</div>
+              ))}
+            </div>
+            <div class="genre-svg-wrap" style="position:relative;flex:1">
+              <svg id="presenceSvg" class="genre-svg" viewBox={`0 0 ${G_DATA_W} ${MATRIX_H}`}
+                   preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                {genreYearXs.map(({ x }) => (
+                  <line x1={x.toFixed(1)} y1="0" x2={x.toFixed(1)} y2={MATRIX_H}
+                        stroke="rgba(30,22,18,0.1)" stroke-width="0.5" />
+                ))}
+                {GENRE_LIST.map((genre, gi) => {
+                  const color = GENRE_COLORS[genre];
+                  const rowY = gi * (ROW_H + ROW_GAP);
+                  const cellW = G_DATA_W / index.length;
+                  return genreRanks.map((monthRanks, mi) => {
+                    const rank = monthRanks[gi];
+                    if (rank === 0) return null;
+                    const opacity = rank === 1 ? 1.0 : rank === 2 ? 0.55 : 0.25;
+                    return (
+                      <rect x={(mi * cellW).toFixed(2)} y={rowY}
+                            width={(cellW - 0.4).toFixed(2)} height={ROW_H}
+                            fill={color} opacity={opacity} />
+                    );
+                  });
+                })}
+                <rect id="presenceOverlay" x="0" y="0" width={G_DATA_W} height={MATRIX_H}
+                      fill="transparent" style="cursor:crosshair" />
+              </svg>
+              <div class="arc-tooltip" id="presenceTooltip" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="genre-block">
+          <div class="genre-block-label">genre rankings — which genre led each month?</div>
+          <div class="genre-chart-wrap">
+            <div class="genre-row-labels genre-rank-labels">
+              <div class="genre-row-label" style="color:rgba(30,22,18,0.4)">1st</div>
+              <div class="genre-row-label" style="color:rgba(30,22,18,0.4)">2nd</div>
+              <div class="genre-row-label" style="color:rgba(30,22,18,0.4)">3rd</div>
+            </div>
+            <div class="genre-svg-wrap" style="position:relative;flex:1">
+              <svg id="bumpSvg" class="genre-svg" viewBox={`0 0 ${G_DATA_W} ${BUMP_H}`}
+                   preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                {Object.values(RANK_Y).map(y => (
+                  <line x1="0" y1={y} x2={G_DATA_W} y2={y}
+                        stroke="rgba(30,22,18,0.07)" stroke-width="0.5" stroke-dasharray="3,3" />
+                ))}
+                {genreYearXs.map(({ x }) => (
+                  <line x1={x.toFixed(1)} y1="0" x2={x.toFixed(1)} y2={BUMP_H}
+                        stroke="rgba(30,22,18,0.1)" stroke-width="0.5" />
+                ))}
+                {bumpPaths.map(({ genre: _g, color, d, dots }) => (
+                  <>
+                    {d && <path d={d} fill="none" stroke={color} stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />}
+                    {dots.length <= 50 && dots.map(dot => (
+                      <circle cx={dot.x.toFixed(1)} cy={dot.y} r="2.5" fill={color} />
+                    ))}
+                  </>
+                ))}
+                <rect id="bumpOverlay" x="0" y="0" width={G_DATA_W} height={BUMP_H}
+                      fill="transparent" style="cursor:crosshair" />
+              </svg>
+              <div class="arc-tooltip" id="bumpTooltip" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="genre-legend">
+          {GENRE_LIST.map(g => (
+            <span class="genre-legend-item">
+              <span class="genre-legend-dot" style={`background:${GENRE_COLORS[g]}`}></span>
+              {g}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <!-- ── Two-column layout ──────────────────────────────────────────── -->
+      <div class="main-layout">
+
+        <nav class="year-nav" aria-label="Jump to year">
+          <div class="sidebar-label">jump to year</div>
+          {YEARS.map(y => (
+            <a href={`#chapter-${yearFirstSlug[y]}`} class="year-btn" data-year={y}>{y}</a>
+          ))}
+        </nav>
+
+        <div class="chapters">
+          <div class="chapters-header">
+            the archive &mdash; {index.length} months &mdash; click any card to see its tracks
+          </div>
+
+          {index.map(p => {
+            const majorColor = colorFromRank(pctRank(p.majorPercentage, sortedMajors));
+            const danceColor = colorFromRank(pctRank(p.avgDanceability, sortedDance));
+            const popColor   = colorFromRank(pctRank(p.avgPopularity, sortedPop));
+            const visibleGenres = p.topGenres.filter((g: string) => g !== 'other').slice(0, 3);
+            return (
+              <article class="chapter" id={`chapter-${p.slug}`}
+                       data-year={p.year} data-slug={p.slug}>
+
+                <div class="chapter-top">
+                  {p.imageUrl && (
+                    <div class="chapter-cover"
+                         style={`background-image:url('${p.imageUrl}')`}
+                         aria-hidden="true" />
+                  )}
+                  <div class="chapter-aside">
+                    <div class="chapter-aside-header">
+                      <h2 class="chapter-title">{p.name}</h2>
+                      <span class="chapter-count">{p.trackCount} tracks</span>
+                    </div>
+                    {p.description && (
+                      <div class="chapter-location">
+                        <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true">
+                          <path d="M8 1C5.79 1 4 2.79 4 5c0 3.31 4 9 4 9s4-5.69 4-9c0-2.21-1.79-4-4-4zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+                        </svg>
+                        {p.description}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div class="chapter-body">
+                  <div class="bars">
+                    <div class="bar-row">
+                      <span class="bar-label">tempo</span>
+                      <div class="bar-track">
+                        <div class="bar-fill" style={`width:${barW(p.avgTempo,TEMPO_MIN,TEMPO_MAX)}%;background:rgba(30,22,18,0.35)`} />
+                      </div>
+                      <span class="bar-value">{Math.round(p.avgTempo)} bpm</span>
+                    </div>
+                    <div class="bar-row">
+                      <span class="bar-label">mood</span>
+                      <div class="bar-track">
+                        <div class="bar-fill" style={`width:${(p.majorPercentage*100).toFixed(1)}%;background:${majorColor}`} />
+                      </div>
+                      <span class="bar-value">{Math.round(p.majorPercentage*100)}% major</span>
+                    </div>
+                    <div class="bar-row">
+                      <span class="bar-label">danceability</span>
+                      <div class="bar-track">
+                        <div class="bar-fill" style={`width:${barW(p.avgDanceability,DANCE_MIN,DANCE_MAX)}%;background:${danceColor}`} />
+                      </div>
+                      <span class="bar-value">{p.avgDanceability.toFixed(2)}</span>
+                    </div>
+                    <div class="bar-row">
+                      <span class="bar-label">popularity</span>
+                      <div class="bar-track">
+                        <div class="bar-fill" style={`width:${barW(p.avgPopularity,POP_MIN,POP_MAX)}%;background:${popColor}`} />
+                      </div>
+                      <span class="bar-value">{p.avgPopularity}/100</span>
+                    </div>
+                  </div>
+
+                  <div class="tags">
+                    {p.dominantDecade && <span class="tag tag-decade">{p.dominantDecade}</span>}
+                    {visibleGenres.map((g: string) => (
+                      <span class="tag">{g}</span>
+                    ))}
+                  </div>
+
+                  <button class="expand-btn" data-slug={p.slug} data-count={p.trackCount}>
+                    show {p.trackCount} tracks
+                  </button>
+
+                  <div class="track-list" hidden></div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style is:global>
+  .playlist-page { font-family: var(--font-body); }
+
+  .page-wrap {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* ── Intro ──────────────────────────────────────────────────────────────── */
+  .page-intro { padding: 3.5rem 0 2rem; }
+  .page-intro h1 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 4vw, 2.75rem);
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+    color: var(--color-ink);
+  }
+
+  /* ── Arc chart ──────────────────────────────────────────────────────────── */
+  .arc-section {
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(30,22,18,0.1);
+    border-radius: 4px;
+    padding: 1.25rem;
+  }
+  .arc-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .arc-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(30,22,18,0.45);
+    margin-bottom: 2px;
+  }
+  .chart-toggles { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; }
+  .chart-toggle {
+    font-size: 0.65rem; padding: 2px 9px; border-radius: 99px; border: 1px solid;
+    cursor: pointer; background: none; font-family: var(--font-body);
+    opacity: 0.3; transition: opacity 0.15s;
+  }
+  .chart-toggle.active { opacity: 1; }
+
+  .arc-wrap { position: relative; }
+  .arc-svg { width: 100%; height: 140px; display: block; }
+  .arc-tooltip {
+    position: absolute;
+    background: var(--color-paper);
+    border: 1px solid rgba(30,22,18,0.2);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    color: var(--color-ink);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 10;
+    line-height: 1.6;
+  }
+  .arc-tooltip .tt-month { font-family: var(--font-heading); font-weight: 600; }
+  .arc-tooltip .tt-loc   { color: var(--color-muted); }
+  .arc-tooltip .tt-stats { color: rgba(30,22,18,0.5); }
+  .arc-tooltip .tt-warn  { color: #C85A3A; font-size: 0.65rem; }
+
+  .arc-footer { margin-top: 0.6rem; display: flex; flex-direction: column; gap: 5px; }
+  .arc-legend { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .arc-legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--color-muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .arc-note { font-size: 0.65rem; color: rgba(30,22,18,0.35); font-style: italic; }
+
+  /* ── Genre section ──────────────────────────────────────────────────────── */
+  .genre-section {
+    margin-bottom: 2.5rem;
+    border: 1px solid rgba(30,22,18,0.1);
+    border-radius: 4px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .genre-block { display: flex; flex-direction: column; gap: 0.5rem; }
+  .genre-block-label {
+    font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase;
+    color: rgba(30,22,18,0.4);
+  }
+  .genre-chart-wrap { display: flex; gap: 0; align-items: stretch; }
+  .genre-svg-wrap   { position: relative; flex: 1; }
+  .genre-row-labels {
+    width: 90px; flex-shrink: 0;
+    display: flex; flex-direction: column; justify-content: space-around;
+    padding-right: 8px;
+  }
+  .genre-rank-labels { justify-content: space-between; padding-top: 4px; padding-bottom: 4px; }
+  .genre-row-label {
+    font-size: 0.6rem; text-align: right; line-height: 1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .genre-svg { display: block; width: 100%; }
+
+  .genre-legend {
+    display: flex; flex-wrap: wrap; gap: 8px 16px;
+    padding-top: 0.25rem; border-top: 1px solid rgba(30,22,18,0.07);
+    align-items: center;
+  }
+  .genre-legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.65rem; color: var(--color-muted); }
+  .genre-legend-dot  { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Layout ─────────────────────────────────────────────────────────────── */
+  .main-layout { display: grid; grid-template-columns: 150px 1fr; align-items: start; }
+
+  .year-nav { position: sticky; top: 5rem; padding: 0 1rem 1rem 0; }
+  .sidebar-label {
+    font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: rgba(30,22,18,0.4); margin-bottom: 0.5rem;
+  }
+  .year-btn {
+    display: block; font-size: 0.8rem; font-family: var(--font-body);
+    color: var(--color-muted); text-decoration: none;
+    padding: 3px 8px; border-radius: 3px; margin-bottom: 2px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .year-btn:hover, .year-btn.active { background: rgba(30,22,18,0.06); color: var(--color-ink); }
+  .year-btn.active { font-weight: 500; }
+
+  .chapters { display: flex; flex-direction: column; gap: 1rem; }
+
+  .chapters-header {
+    font-size: 0.72rem;
+    color: rgba(30,22,18,0.4);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(30,22,18,0.08);
+    margin-bottom: 0.25rem;
+  }
+
+  /* ── Chapter card ───────────────────────────────────────────────────────── */
+  .chapter {
+    border: 1px solid rgba(30,22,18,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .chapter:hover { border-color: rgba(30,22,18,0.22); }
+  .chapter.expanded {
+    border-left: 3px solid var(--color-red);
+    border-color: rgba(30,22,18,0.25);
+  }
+
+  .chapter-top { display: flex; }
+  .chapter-cover {
+    width: 110px; height: 110px; flex-shrink: 0;
+    background-size: cover; background-position: center;
+    background-color: rgba(30,22,18,0.06);
+  }
+  .chapter-aside {
+    flex: 1; padding: 0.875rem 1rem;
+    display: flex; flex-direction: column; justify-content: center; gap: 0.35rem;
+  }
+  .chapter-aside-header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+  }
+  .chapter-title {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  .chapter-count { font-size: 0.72rem; color: rgba(30,22,18,0.4); flex-shrink: 0; white-space: nowrap; margin-top: 3px; }
+  .chapter-location {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 0.875rem; color: var(--color-muted);
+  }
+  .chapter-location svg { color: rgba(30,22,18,0.35); flex-shrink: 0; }
+
+  .chapter-body { padding: 0.75rem 1rem 0.875rem; }
+
+  .bars { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0.75rem; }
+  .bar-row { display: flex; align-items: center; gap: 8px; }
+  .bar-label { font-size: 0.65rem; color: rgba(30,22,18,0.45); width: 70px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 5px; background: rgba(30,22,18,0.08); border-radius: 99px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 99px; }
+  .bar-value { font-size: 0.65rem; color: rgba(30,22,18,0.45); width: 52px; text-align: right; flex-shrink: 0; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 0.875rem; }
+  .tag {
+    font-size: 0.65rem; padding: 2px 7px; border-radius: 99px;
+    background: rgba(30,22,18,0.06); color: rgba(30,22,18,0.65);
+    border: 1px solid rgba(30,22,18,0.1);
+  }
+  .tag-decade { background: rgba(91,143,168,0.12); color: #3a6e88; border-color: rgba(91,143,168,0.2); }
+
+  .expand-btn {
+    font-size: 0.78rem;
+    font-family: var(--font-body);
+    color: var(--color-red);
+    background: none;
+    border: 1px solid rgba(200, 90, 58, 0.35);
+    border-radius: 3px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .expand-btn:hover {
+    background: rgba(200,90,58,0.06);
+    border-color: var(--color-red);
+  }
+  .expand-btn.open {
+    color: var(--color-ink);
+    border-color: rgba(30,22,18,0.3);
+  }
+
+  /* ── Track list ─────────────────────────────────────────────────────────── */
+  .track-list { margin-top: 0.75rem; border-top: 1px solid rgba(30,22,18,0.08); padding-top: 0.5rem; }
+  .track {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 0; border-bottom: 1px solid rgba(30,22,18,0.06); gap: 0.5rem;
+  }
+  .track:last-child { border-bottom: none; }
+  .track-left { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .track-name   { font-size: 0.78rem; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-artist { font-size: 0.67rem; color: rgba(30,22,18,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-badge  { font-size: 0.6rem; padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
+                  background: rgba(91,143,168,0.12); color: #3a6e88; }
+</style>
+
+<script is:inline define:vars={{ chartData, chartXs, YEARS, genreData, GENRE_LIST_JS: [...GENRE_LIST], G_DATA_W, MATRIX_H, ROW_H, ROW_GAP, BUMP_H, RANK_Y }}>
+
+  // ── Arc chart hover ───────────────────────────────────────────────────────
+  const arcSvg   = document.getElementById('arcSvg');
+  const hairline = document.getElementById('arcHairline');
+  const arcTip   = document.getElementById('arcTooltip');
+  const hoverEl  = document.getElementById('arcHover');
+
+  hoverEl.addEventListener('mousemove', e => {
+    const rect  = arcSvg.getBoundingClientRect();
+    const svgX  = (e.clientX - rect.left) / rect.width * 640;
+
+    let closest = 0, minDist = Infinity;
+    chartXs.forEach((x, i) => {
+      const d = Math.abs(x - svgX);
+      if (d < minDist) { minDist = d; closest = i; }
+    });
+
+    const m = chartData[closest];
+    hairline.setAttribute('x1', chartXs[closest]);
+    hairline.setAttribute('x2', chartXs[closest]);
+    hairline.style.display = '';
+
+    const warn = m.coverage < 0.3 ? ' <span class="tt-warn">· limited data</span>' : '';
+    arcTip.innerHTML =
+      `<div class="tt-month">${m.name}${warn}</div>` +
+      (m.description ? `<div class="tt-loc">${m.description}</div>` : '') +
+      `<div class="tt-stats">${Math.round(m.tempo)} bpm · ${Math.round(m.major * 100)}% major · dance ${m.dance.toFixed(2)} · pop ${m.pop}/100</div>`;
+
+    const pct  = (e.clientX - rect.left) / rect.width;
+    const relX = e.clientX - rect.left;
+    arcTip.style.display = '';
+    arcTip.style.top   = `${Math.max(4, e.clientY - rect.top - 76)}px`;
+    arcTip.style.left  = pct > 0.72 ? 'auto' : `${relX + 14}px`;
+    arcTip.style.right = pct > 0.72 ? `${rect.width - relX + 14}px` : 'auto';
+  });
+  hoverEl.addEventListener('mouseleave', () => {
+    hairline.style.display = 'none';
+    arcTip.style.display   = 'none';
+  });
+
+  // ── Chart line toggles ────────────────────────────────────────────────────
+  document.querySelectorAll('.chart-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const line = document.getElementById(`line-${btn.dataset.line}`);
+      const on   = btn.classList.toggle('active');
+      if (line) line.style.display = on ? '' : 'none';
+    });
+  });
+
+  // ── Genre chart hover — presence matrix ───────────────────────────────────
+  const presenceSvg     = document.getElementById('presenceSvg');
+  const presenceOverlay = document.getElementById('presenceOverlay');
+  const presenceTip     = document.getElementById('presenceTooltip');
+
+  presenceOverlay.addEventListener('mousemove', e => {
+    const rect     = presenceSvg.getBoundingClientRect();
+    const svgX     = (e.clientX - rect.left) / rect.width  * G_DATA_W;
+    const svgY     = (e.clientY - rect.top)  / rect.height * MATRIX_H;
+    const monthIdx = Math.max(0, Math.min(chartData.length - 1, Math.round(svgX / G_DATA_W * (chartData.length - 1))));
+    const genreIdx = Math.max(0, Math.min(GENRE_LIST_JS.length - 1, Math.floor(svgY / (ROW_H + ROW_GAP))));
+
+    const m    = genreData[monthIdx];
+    const g    = GENRE_LIST_JS[genreIdx];
+    const rank = m.ranks[genreIdx];
+
+    presenceTip.innerHTML =
+      `<div class="tt-month">${m.name}</div>` +
+      (m.description ? `<div class="tt-loc">${m.description}</div>` : '') +
+      `<div class="tt-stats">${g} · ${rank === 0 ? 'not in top genres' : `#${rank} this month`}</div>`;
+
+    const pct  = (e.clientX - rect.left) / rect.width;
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    presenceTip.style.display = '';
+    presenceTip.style.top   = `${Math.max(4, relY - 76)}px`;
+    presenceTip.style.left  = pct > 0.72 ? 'auto' : `${relX + 14}px`;
+    presenceTip.style.right = pct > 0.72 ? `${rect.width - relX + 14}px` : 'auto';
+  });
+  presenceOverlay.addEventListener('mouseleave', () => { presenceTip.style.display = 'none'; });
+
+  // ── Genre chart hover — bump chart ────────────────────────────────────────
+  const bumpSvg     = document.getElementById('bumpSvg');
+  const bumpOverlay = document.getElementById('bumpOverlay');
+  const bumpTip     = document.getElementById('bumpTooltip');
+
+  bumpOverlay.addEventListener('mousemove', e => {
+    const rect     = bumpSvg.getBoundingClientRect();
+    const monthIdx = Math.max(0, Math.min(chartData.length - 1, Math.round((e.clientX - rect.left) / rect.width * (chartData.length - 1))));
+    const m        = genreData[monthIdx];
+
+    const present = GENRE_LIST_JS
+      .map((g, gi) => ({ g, r: m.ranks[gi] }))
+      .filter(x => x.r > 0)
+      .sort((a, b) => a.r - b.r);
+
+    bumpTip.innerHTML =
+      `<div class="tt-month">${m.name}</div>` +
+      (m.description ? `<div class="tt-loc">${m.description}</div>` : '') +
+      `<div class="tt-stats">${present.length ? present.map(x => `#${x.r} ${x.g}`).join(' · ') : 'no genre data'}</div>`;
+
+    const pct  = (e.clientX - rect.left) / rect.width;
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    bumpTip.style.display = '';
+    bumpTip.style.top   = `${Math.max(4, relY - 76)}px`;
+    bumpTip.style.left  = pct > 0.72 ? 'auto' : `${relX + 14}px`;
+    bumpTip.style.right = pct > 0.72 ? `${rect.width - relX + 14}px` : 'auto';
+  });
+  bumpOverlay.addEventListener('mouseleave', () => { bumpTip.style.display = 'none'; });
+
+  // ── Sidebar active year ───────────────────────────────────────────────────
+  const yearBtns = document.querySelectorAll('.year-btn');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const year = entry.target.dataset.year;
+        yearBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.year === year));
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  YEARS.forEach(y => {
+    const el = document.querySelector(`.chapter[data-year="${y}"]`);
+    if (el) obs.observe(el);
+  });
+
+  // ── Expand / collapse track lists ─────────────────────────────────────────
+  document.querySelectorAll('.expand-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const card  = btn.closest('.chapter');
+      const list  = card.querySelector('.track-list');
+      const slug  = btn.dataset.slug;
+      const count = btn.dataset.count;
+
+      if (list.dataset.loaded) {
+        list.hidden = !list.hidden;
+        card.classList.toggle('expanded', !list.hidden);
+        btn.classList.toggle('open', !list.hidden);
+        btn.textContent = list.hidden ? `show ${count} tracks` : `hide tracks`;
+        return;
+      }
+
+      btn.textContent = 'loading…';
+      try {
+        const { tracks } = await fetch(`/data/playlists/${slug}.json`).then(r => r.json());
+        list.innerHTML = tracks.map(t =>
+          `<div class="track">
+            <div class="track-left">
+              <span class="track-name">${t.name}</span>
+              <span class="track-artist">${t.artists.join(', ')}</span>
+            </div>
+            ${t.decade ? `<span class="track-badge">${t.decade}</span>` : ''}
+          </div>`
+        ).join('');
+        list.dataset.loaded = 'true';
+        list.hidden = false;
+        card.classList.add('expanded');
+        btn.classList.add('open');
+        btn.textContent = `hide tracks`;
+      } catch {
+        btn.textContent = `show ${count} tracks`;
+      }
+    });
+  });
+</script>
