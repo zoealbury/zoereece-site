@@ -40,6 +40,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
           <button class="cat-tab" data-category="housing" role="tab">Housing</button>
         </div>
         <div class="metric-pills" id="metric-pills"></div>
+        <p class="metric-desc" id="metric-desc"></p>
       </div>
     </div>
 
@@ -75,19 +76,19 @@ const SCALES = {
   warm: ['#f0ebe0','#ddd1bc','#c9b698','#b09b75','#907a55','#6b5e3e','#46402a'],
 };
 
-const METRIC_CONFIG: Record<string, { label: string; cat: string; fmt: string; scale: string }> = {
-  income:             { label: 'Median Household Income',  cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
-  rent_burden:        { label: 'Rent Burden',              cat: 'economic',     fmt: 'percent',  scale: 'red'  },
-  home_value:         { label: 'Median Home Value',        cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
-  homeownership:      { label: 'Homeownership Rate',       cat: 'economic',     fmt: 'percent',  scale: 'blue' },
-  poverty:            { label: 'Poverty Rate',             cat: 'economic',     fmt: 'percent',  scale: 'red'  },
-  pct_white:          { label: '% White',                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_asian:          { label: '% Asian',                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_black:          { label: '% Black',                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_hispanic:       { label: '% Hispanic / Latino',      cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_bachelors_plus: { label: "% Bachelor's+",            cat: 'demographics', fmt: 'percent',  scale: 'blue' },
-  population:         { label: 'Total Population',         cat: 'housing',      fmt: 'count',    scale: 'blue' },
-  units:              { label: 'Housing Units',            cat: 'housing',      fmt: 'count',    scale: 'blue' },
+const METRIC_CONFIG: Record<string, { label: string; desc: string; cat: string; fmt: string; scale: string }> = {
+  income:             { label: 'Median Household Income',  desc: 'Median annual household income.',                                                               cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
+  rent_burden:        { label: 'Rent Burden',              desc: 'Median share of income spent on gross rent. Above 30% is considered cost-burdened.',            cat: 'economic',     fmt: 'percent',  scale: 'red'  },
+  home_value:         { label: 'Median Home Value',        desc: 'Median self-reported home value for owner-occupied units.',                                      cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
+  homeownership:      { label: 'Homeownership Rate',       desc: 'Share of occupied housing units that are owner-occupied.',                                       cat: 'economic',     fmt: 'percent',  scale: 'blue' },
+  poverty:            { label: 'Poverty Rate',             desc: 'Share of residents with income below the federal poverty line.',                                 cat: 'economic',     fmt: 'percent',  scale: 'red'  },
+  pct_white:          { label: '% White',                  desc: 'Share of residents identifying as white alone (non-Hispanic).',                                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_asian:          { label: '% Asian',                  desc: 'Share of residents identifying as Asian alone.',                                                 cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_black:          { label: '% Black',                  desc: 'Share of residents identifying as Black or African American alone.',                             cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_hispanic:       { label: '% Hispanic / Latino',      desc: 'Share of residents identifying as Hispanic or Latino of any race.',                              cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_bachelors_plus: { label: "% Bachelor's+",            desc: "Share of adults 25 and older with a bachelor's degree or higher.",                              cat: 'demographics', fmt: 'percent',  scale: 'blue' },
+  population:         { label: 'Total Population',         desc: 'Total number of residents.',                                                                    cat: 'housing',      fmt: 'count',    scale: 'blue' },
+  units:              { label: 'Housing Units',            desc: 'Total housing units, including both occupied and vacant.',                                       cat: 'housing',      fmt: 'count',    scale: 'blue' },
 };
 
 const YEARS = [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023];
@@ -167,21 +168,41 @@ function formatValue(val: number, fmt: string): string {
   return Math.round(val).toLocaleString();
 }
 
+function formatValueShort(val: number, fmt: string): string {
+  if (fmt === 'dollars' || fmt === 'count') {
+    const k = Math.round(val / 1000);
+    return k >= 1000 ? (k / 1000).toFixed(1).replace(/\.0$/, '') + 'M' : k + 'k';
+  }
+  return Math.round(val) + '%';
+}
+
 function renderLegend(min: number, max: number, cfg: { label: string; fmt: string; scale: string }) {
   const palette = SCALES[cfg.scale as keyof typeof SCALES];
   const el = document.getElementById('legend')!;
   const gradient = `linear-gradient(to right, ${palette.join(', ')})`;
-  const mid = min + (max - min) / 2;
+  const loColor = palette[0];
+  const hiColor = palette[palette.length - 1];
 
   el.innerHTML = `
-    <div class="legend-label">${cfg.label}</div>
-    <div class="legend-gradient" style="background:${gradient}"></div>
-    <div class="legend-bounds">
-      <span>${formatValue(min, cfg.fmt)}</span>
-      <span>${formatValue(mid, cfg.fmt)}</span>
-      <span>${formatValue(max, cfg.fmt)}</span>
+    <div class="legend-inner">
+      <div class="legend-end">
+        <span class="legend-swatch" style="background:${loColor}"></span>
+        <span class="legend-val">${formatValueShort(min, cfg.fmt)}</span>
+      </div>
+      <div class="legend-gradient" style="background:${gradient}"></div>
+      <div class="legend-end legend-end--right">
+        <span class="legend-val">${formatValueShort(max, cfg.fmt)}</span>
+        <span class="legend-swatch" style="background:${hiColor}"></span>
+      </div>
     </div>
   `;
+}
+
+// ─── Metric description ──────────────────────────────────────────────────────
+
+function updateMetricDesc(metric: string) {
+  const el = document.getElementById('metric-desc');
+  if (el) el.textContent = METRIC_CONFIG[metric]?.desc ?? '';
 }
 
 // ─── Controls ───────────────────────────────────────────────────────────────
@@ -199,11 +220,14 @@ function renderMetricPills(category: string) {
     `<button class="metric-pill${key === currentMetric ? ' active' : ''}" data-metric="${key}">${cfg.label}</button>`
   ).join('');
 
+  updateMetricDesc(currentMetric);
+
   container.querySelectorAll('.metric-pill').forEach(btn => {
     (btn as HTMLButtonElement).addEventListener('click', () => {
       currentMetric = (btn as HTMLButtonElement).dataset.metric!;
       container.querySelectorAll('.metric-pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      updateMetricDesc(currentMetric);
       applyMetric(currentYear, currentMetric);
     });
   });
@@ -531,17 +555,51 @@ init();
     letter-spacing: 0.06em;
   }
 
-  .legend-gradient {
-    height: 10px;
-    border-radius: 2px;
-    margin-bottom: 0.3rem;
+  /* legend children are injected via innerHTML so need :global() to escape Astro's CSS scoping */
+  :global(.legend-inner) {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
   }
 
-  .legend-bounds {
+  :global(.legend-end) {
     display: flex;
-    justify-content: space-between;
-    font-size: 0.65rem;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
+  :global(.legend-swatch) {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 1px;
+    flex-shrink: 0;
+    border: 1px solid rgba(30,22,18,0.12);
+  }
+
+  :global(.legend-val) {
+    font-size: 0.68rem;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  :global(.legend-gradient) {
+    flex: 1;
+    height: 10px;
+    border-radius: 2px;
+    min-width: 60px;
+  }
+
+  /* ── Metric description ── */
+  .metric-desc {
+    font-size: 0.78rem;
     color: var(--color-muted);
+    font-style: italic;
+    margin: 0.4rem 0 0;
+    line-height: 1.5;
+    max-width: 52ch;
+    min-height: 1.2em;
   }
 
   /* ── Tooltip ── */
