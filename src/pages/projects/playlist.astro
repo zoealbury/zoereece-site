@@ -214,7 +214,8 @@ const chartXs = chartPoints.map(p => p.x);
       <!-- ── Genre visualizations ───────────────────────────────────────── -->
       <section class="genre-section">
         <div class="genre-block">
-          <div class="genre-block-label">genre history — when did each genre appear in my top three?</div>
+          <div class="genre-block-label">genre history: when did each genre appear in my top three?</div>
+          <p class="genre-mobile-hint">darker color = ranked higher that month</p>
           <div class="genre-chart-wrap">
             <div class="genre-row-labels">
               {GENRE_LIST.map(g => (
@@ -252,7 +253,8 @@ const chartXs = chartPoints.map(p => p.x);
         </div>
 
         <div class="genre-block">
-          <div class="genre-block-label">genre rankings — which genre led each month?</div>
+          <div class="genre-block-label">genre rankings: which genre led each month?</div>
+          <p class="genre-mobile-hint">each colored line is a genre moving between 1st, 2nd, and 3rd place</p>
           <div class="genre-chart-wrap">
             <div class="genre-row-labels genre-rank-labels">
               <div class="genre-row-label" style="color:rgba(30,22,18,0.4)">1st</div>
@@ -302,17 +304,23 @@ const chartXs = chartPoints.map(p => p.x);
 
         <nav class="year-nav" aria-label="Jump to year">
           <div class="sidebar-label">jump to year</div>
-          {YEARS.map(y => (
+          {[...YEARS].reverse().map(y => (
             <a href={`#chapter-${yearFirstSlug[y]}`} class="year-btn" data-year={y}>{y}</a>
           ))}
         </nav>
 
+        <div class="mobile-year-strip" aria-label="Jump to year">
+          {[...YEARS].reverse().map(y => (
+            <a href={`#chapter-${yearFirstSlug[y]}`} class="mobile-year-btn" data-year={y}>{y}</a>
+          ))}
+        </div>
+
         <div class="chapters">
           <div class="chapters-header">
-            the archive &mdash; {index.length} months &mdash; click any card to see its tracks
+            the archive · {index.length} months · click any card to see its tracks
           </div>
 
-          {index.map(p => {
+          {[...index].reverse().map(p => {
             const majorColor = colorFromRank(pctRank(p.majorPercentage, sortedMajors));
             const danceColor = colorFromRank(pctRank(p.avgDanceability, sortedDance));
             const popColor   = colorFromRank(pctRank(p.avgPopularity, sortedPop));
@@ -369,7 +377,7 @@ const chartXs = chartPoints.map(p => p.x);
                       <div class="bar-track">
                         <div class="bar-fill" style={`width:${barW(p.avgDanceability,DANCE_MIN,DANCE_MAX)}%;background:${danceColor}`} />
                       </div>
-                      <span class="bar-value">{p.avgDanceability.toFixed(2)}</span>
+                      <span class="bar-value">{Math.round(p.avgDanceability * 100)}</span>
                     </div>
                     <div class="bar-row">
                       <span class="bar-label">popularity</span>
@@ -455,9 +463,9 @@ const chartXs = chartPoints.map(p => p.x);
   .chart-toggle {
     font-size: 0.65rem; padding: 2px 9px; border-radius: 99px; border: 1px solid;
     cursor: pointer; background: none; font-family: var(--font-body);
-    opacity: 0.3; transition: opacity 0.15s;
+    opacity: 0.45; text-decoration: line-through; transition: opacity 0.15s, text-decoration 0.15s;
   }
-  .chart-toggle.active { opacity: 1; }
+  .chart-toggle.active { opacity: 1; text-decoration: none; }
 
   .arc-wrap { position: relative; }
   .arc-svg { width: 100%; height: 140px; display: block; }
@@ -655,6 +663,71 @@ const chartXs = chartPoints.map(p => p.x);
   .track-artist { font-size: 0.67rem; color: rgba(30,22,18,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .track-badge  { font-size: 0.6rem; padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
                   background: rgba(91,143,168,0.12); color: #3a6e88; }
+
+  /* ── Mobile year strip (hidden on desktop) ──────────────────────────────── */
+  .mobile-year-strip { display: none; }
+  .mobile-year-btn {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    color: var(--color-muted);
+    text-decoration: none;
+    padding: 4px 10px;
+    border: 1px solid rgba(30,22,18,0.15);
+    border-radius: 3px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .mobile-year-btn:hover,
+  .mobile-year-btn.active { background: rgba(30,22,18,0.06); color: var(--color-ink); }
+  .mobile-year-btn.active { font-weight: 500; }
+
+  /* ── Genre mobile hints (hidden on desktop) ─────────────────────────────── */
+  .genre-mobile-hint { display: none; }
+
+  @media (max-width: 640px) {
+    .page-wrap { padding: 0 1rem 4rem; }
+    .page-intro { padding: 2rem 0 1.5rem; }
+
+    .arc-svg { height: 100px; }
+    .arc-year-labels { display: none; }
+    .arc-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .arc-legend { gap: 0.75rem; }
+    #line-brightness, #line-danceability, #line-popularity { display: none; }
+    .chart-toggle[data-line="brightness"],
+    .chart-toggle[data-line="danceability"],
+    .chart-toggle[data-line="popularity"] { opacity: 0.45; text-decoration: line-through; }
+
+    .genre-section { padding: 1rem; }
+    .genre-row-labels { display: none; }
+    .genre-svg-wrap { width: 100%; }
+    .genre-block-label { font-size: 0.65rem; }
+    .genre-mobile-hint {
+      display: block;
+      font-size: 0.65rem;
+      color: rgba(30,22,18,0.4);
+      font-style: italic;
+      margin: 0 0 4px;
+    }
+
+    .main-layout { grid-template-columns: 1fr; }
+    .year-nav { display: none; }
+    .mobile-year-strip {
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 0 0 1rem;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 0.5rem;
+    }
+    .mobile-year-strip::-webkit-scrollbar { display: none; }
+
+    .chapter-top { flex-direction: row; }
+    .chapter-cover { width: 90px; height: 90px; }
+
+    .bar-label { width: 60px; }
+    .bar-value { width: 40px; }
+  }
 </style>
 
 <script is:inline define:vars={{ chartData, chartXs, YEARS, genreData, GENRE_LIST_JS: [...GENRE_LIST], G_DATA_W, MATRIX_H, ROW_H, ROW_GAP, BUMP_H, RANK_Y }}>
@@ -768,13 +841,15 @@ const chartXs = chartPoints.map(p => p.x);
   });
   bumpOverlay.addEventListener('mouseleave', () => { bumpTip.style.display = 'none'; });
 
-  // ── Sidebar active year ───────────────────────────────────────────────────
-  const yearBtns = document.querySelectorAll('.year-btn');
+  // ── Sidebar + mobile strip active year ───────────────────────────────────
+  const yearBtns       = document.querySelectorAll('.year-btn');
+  const mobileYearBtns = document.querySelectorAll('.mobile-year-btn');
   const obs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const year = entry.target.dataset.year;
         yearBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.year === year));
+        mobileYearBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.year === year));
       }
     });
   }, { rootMargin: '-10% 0px -80% 0px' });
@@ -782,6 +857,16 @@ const chartXs = chartPoints.map(p => p.x);
     const el = document.querySelector(`.chapter[data-year="${y}"]`);
     if (el) obs.observe(el);
   });
+
+  // ── Mobile: hide non-tempo lines by default ───────────────────────────────
+  if (window.innerWidth <= 640) {
+    ['brightness', 'danceability', 'popularity'].forEach(name => {
+      const btn  = document.querySelector(`.chart-toggle[data-line="${name}"]`);
+      const line = document.getElementById(`line-${name}`);
+      if (btn)  btn.classList.remove('active');
+      if (line) line.style.display = 'none';
+    });
+  }
 
   // ── Expand / collapse track lists ─────────────────────────────────────────
   document.querySelectorAll('.expand-btn').forEach(btn => {
