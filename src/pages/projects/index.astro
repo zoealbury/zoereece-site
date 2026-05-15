@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+---
+<Layout title="Projects">
+  <main class="main">
+
+    <section class="hero">
+      <h1>Projects</h1>
+      <p class="sub">A couple of side projects I'm working on.</p>
+    </section>
+
+    <ProjectGrid />
+
+  </main>
+</Layout>
+
+<style>
+  .main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .hero {
+    padding: 4rem 0 3rem;
+    max-width: 44rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+  }
+
+  .sub {
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    margin: 0 0 2.5rem;
+  }
+</style>
