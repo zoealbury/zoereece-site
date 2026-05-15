@@ -1,0 +1,618 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import 'maplibre-gl/dist/maplibre-gl.css';
+---
+
+<Layout
+  title="Neighborhood Change Explorer"
+  description="Watch San Francisco neighborhoods transform between 2010 and 2023 — income, rent, demographics, and more, Census tract by Census tract."
+>
+  <main class="neighborhoods">
+
+    <header class="page-header">
+      <h1>Neighborhood Change Explorer</h1>
+      <p class="page-desc">
+        San Francisco by Census tract. Drag the year slider to watch the city shift
+        in different ways - by income, rent burden, demographics, etc from 2010 to 2023.
+      </p>
+    </header>
+
+    <svg class="stitch-divider" viewBox="0 0 1200 20" preserveAspectRatio="none"
+         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M 0 10 Q 300 5 600 10 Q 900 15 1200 10"
+            stroke-width="2" stroke-dasharray="9 5" stroke-linecap="round" fill="none" />
+    </svg>
+
+    <div class="controls">
+      <div class="year-control">
+        <span class="year-display" id="year-label">2010</span>
+        <div class="slider-row">
+          <span class="slider-bound">2010</span>
+          <input type="range" id="year-scrubber" min="2010" max="2023" step="1" value="2010" />
+          <span class="slider-bound">2023</span>
+        </div>
+      </div>
+
+      <div class="metric-control">
+        <div class="cat-tabs" role="tablist">
+          <button class="cat-tab active" data-category="economic" role="tab">Economic</button>
+          <button class="cat-tab" data-category="demographics" role="tab">Demographics</button>
+          <button class="cat-tab" data-category="housing" role="tab">Housing</button>
+        </div>
+        <div class="metric-pills" id="metric-pills"></div>
+      </div>
+    </div>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="legend" id="legend" aria-hidden="true"></div>
+      <div class="tooltip" id="tooltip">
+        <span class="tooltip-name"></span>
+        <span class="tooltip-metric"></span>
+        <span class="tooltip-value"></span>
+      </div>
+    </div>
+
+    <footer class="map-footer">
+      <p>
+        Data: U.S. Census Bureau, American Community Survey 5-Year Estimates (2006–2010 through
+        2019–2023). Census tract boundaries from the 2020 TIGER/Line shapefiles.
+        Each year label reflects the final year of the 5-year rolling estimate.
+      </p>
+    </footer>
+
+  </main>
+</Layout>
+
+<script>
+import maplibregl from 'maplibre-gl';
+
+// ─── Metric definitions ────────────────────────────────────────────────────
+
+const SCALES = {
+  blue: ['#e8f0f5','#c8dbe6','#a0c3d4','#75a7bf','#5b8fa8','#3d6a83','#1e4560'],
+  red:  ['#f7ede8','#ecccbe','#dfa995','#cf8169','#c85a3a','#9e3f24','#72250e'],
+  warm: ['#f0ebe0','#ddd1bc','#c9b698','#b09b75','#907a55','#6b5e3e','#46402a'],
+};
+
+const METRIC_CONFIG: Record<string, { label: string; cat: string; fmt: string; scale: string }> = {
+  income:             { label: 'Median Household Income',  cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
+  rent_burden:        { label: 'Rent Burden',              cat: 'economic',     fmt: 'percent',  scale: 'red'  },
+  home_value:         { label: 'Median Home Value',        cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
+  homeownership:      { label: 'Homeownership Rate',       cat: 'economic',     fmt: 'percent',  scale: 'blue' },
+  poverty:            { label: 'Poverty Rate',             cat: 'economic',     fmt: 'percent',  scale: 'red'  },
+  pct_white:          { label: '% White',                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_asian:          { label: '% Asian',                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_black:          { label: '% Black',                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_hispanic:       { label: '% Hispanic / Latino',      cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_bachelors_plus: { label: "% Bachelor's+",            cat: 'demographics', fmt: 'percent',  scale: 'blue' },
+  population:         { label: 'Total Population',         cat: 'housing',      fmt: 'count',    scale: 'blue' },
+  units:              { label: 'Housing Units',            cat: 'housing',      fmt: 'count',    scale: 'blue' },
+};
+
+const YEARS = [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023];
+const NULL_COLOR = '#d4cabb';
+
+// ─── State ─────────────────────────────────────────────────────────────────
+
+let map: maplibregl.Map;
+const metricsCache: Record<number, Record<string, Record<string, number | null>>> = {};
+let metricsMeta: Record<string, { min: number; max: number }> = {};
+let currentYear = 2010;
+let currentMetric = 'income';
+
+// ─── Data fetching ──────────────────────────────────────────────────────────
+
+async function fetchMetrics(year: number) {
+  if (metricsCache[year]) return metricsCache[year];
+  const res = await fetch(`/data/neighborhoods/metrics-${year}.json`);
+  metricsCache[year] = await res.json();
+  return metricsCache[year];
+}
+
+async function fetchMetricsMeta() {
+  const res = await fetch('/data/neighborhoods/metrics-meta.json');
+  metricsMeta = await res.json();
+}
+
+function prefetchAll() {
+  YEARS.forEach(y => fetchMetrics(y));
+}
+
+// ─── Color scale (fixed range across all years) ─────────────────────────────
+
+function colorFixed(val: number, min: number, max: number, palette: string[]): string {
+  const t = Math.max(0, Math.min(1, (val - min) / (max - min)));
+  return palette[Math.min(palette.length - 1, Math.floor(t * palette.length))];
+}
+
+// ─── Boundary management ────────────────────────────────────────────────────
+
+function vintageFor(year: number) { return year <= 2019 ? 2010 : 2020; }
+
+let currentVintage = 2010;
+
+function updateSourceIfNeeded(year: number) {
+  const needed = vintageFor(year);
+  if (needed === currentVintage) return;
+  currentVintage = needed;
+  (map.getSource('tracts') as maplibregl.GeoJSONSource).setData(`/data/neighborhoods/tracts-${needed}.geojson`);
+}
+
+// ─── Map rendering ──────────────────────────────────────────────────────────
+
+async function applyMetric(year: number, metric: string) {
+  updateSourceIfNeeded(year);
+  const data = await fetchMetrics(year);
+  const cfg = METRIC_CONFIG[metric];
+  const palette = SCALES[cfg.scale as keyof typeof SCALES];
+  const { min, max } = metricsMeta[metric] ?? { min: 0, max: 1 };
+
+  for (const [geoid, tractData] of Object.entries(data)) {
+    const val = tractData[metric];
+    map.setFeatureState(
+      { source: 'tracts', id: geoid },
+      { fillColor: val !== null ? colorFixed(val, min, max, palette) : NULL_COLOR }
+    );
+  }
+
+  renderLegend(min, max, cfg);
+}
+
+// ─── Legend ─────────────────────────────────────────────────────────────────
+
+function formatValue(val: number, fmt: string): string {
+  if (fmt === 'dollars') return '$' + Math.round(val).toLocaleString();
+  if (fmt === 'percent') return val.toFixed(1) + '%';
+  return Math.round(val).toLocaleString();
+}
+
+function renderLegend(min: number, max: number, cfg: { label: string; fmt: string; scale: string }) {
+  const palette = SCALES[cfg.scale as keyof typeof SCALES];
+  const el = document.getElementById('legend')!;
+  const gradient = `linear-gradient(to right, ${palette.join(', ')})`;
+  const mid = min + (max - min) / 2;
+
+  el.innerHTML = `
+    <div class="legend-label">${cfg.label}</div>
+    <div class="legend-gradient" style="background:${gradient}"></div>
+    <div class="legend-bounds">
+      <span>${formatValue(min, cfg.fmt)}</span>
+      <span>${formatValue(mid, cfg.fmt)}</span>
+      <span>${formatValue(max, cfg.fmt)}</span>
+    </div>
+  `;
+}
+
+// ─── Controls ───────────────────────────────────────────────────────────────
+
+function renderMetricPills(category: string) {
+  const pills = Object.entries(METRIC_CONFIG).filter(([, c]) => c.cat === category);
+  const container = document.getElementById('metric-pills')!;
+
+  if (!pills.find(([k]) => k === currentMetric)) {
+    currentMetric = pills[0][0];
+    applyMetric(currentYear, currentMetric);
+  }
+
+  container.innerHTML = pills.map(([key, cfg]) =>
+    `<button class="metric-pill${key === currentMetric ? ' active' : ''}" data-metric="${key}">${cfg.label}</button>`
+  ).join('');
+
+  container.querySelectorAll('.metric-pill').forEach(btn => {
+    (btn as HTMLButtonElement).addEventListener('click', () => {
+      currentMetric = (btn as HTMLButtonElement).dataset.metric!;
+      container.querySelectorAll('.metric-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyMetric(currentYear, currentMetric);
+    });
+  });
+}
+
+function bindControls() {
+  const slider = document.getElementById('year-scrubber') as HTMLInputElement;
+  const yearLabel = document.getElementById('year-label')!;
+
+  slider.addEventListener('input', () => {
+    currentYear = Number(slider.value);
+    yearLabel.textContent = String(currentYear);
+    applyMetric(currentYear, currentMetric);
+  });
+
+  document.querySelectorAll('.cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMetricPills((btn as HTMLButtonElement).dataset.category!);
+    });
+  });
+
+  renderMetricPills('economic');
+
+  const tooltip = document.getElementById('tooltip')!;
+  const tooltipName    = tooltip.querySelector('.tooltip-name')!;
+  const tooltipMetric  = tooltip.querySelector('.tooltip-metric')!;
+  const tooltipValue   = tooltip.querySelector('.tooltip-value')!;
+
+  map.on('mousemove', 'tracts-fill', e => {
+    if (!e.features?.length) return;
+    const props = e.features[0].properties;
+    const geoid = props.GEOID as string;
+    const data = metricsCache[currentYear];
+    const val = data?.[geoid]?.[currentMetric] ?? null;
+    const cfg = METRIC_CONFIG[currentMetric];
+    const displayName = (props.neighborhood as string | null) ?? (props.name as string | null) ?? geoid;
+
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.point.x + 14) + 'px';
+    tooltip.style.top = (e.point.y - 10) + 'px';
+    tooltipName.textContent    = displayName;
+    tooltipMetric.textContent  = cfg.label;
+    tooltipValue.textContent   = val !== null ? formatValue(val, cfg.fmt) : 'No data';
+    map.getCanvas().style.cursor = 'crosshair';
+  });
+
+  map.on('mouseleave', 'tracts-fill', () => {
+    tooltip.style.display = 'none';
+    map.getCanvas().style.cursor = '';
+  });
+}
+
+// ─── Map init ───────────────────────────────────────────────────────────────
+
+async function init() {
+  prefetchAll();
+  await fetchMetricsMeta();
+
+  map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://tiles.openfreemap.org/styles/positron',
+    bounds: [[-122.515, 37.706], [-122.355, 37.835]],
+    fitBoundsOptions: { padding: 24 },
+  });
+
+  map.on('load', async () => {
+    // Insert choropleth layers before the first symbol (label) layer
+    // so street and neighborhood labels render on top of the fill
+    const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol')?.id;
+
+    map.addSource('tracts', {
+      type: 'geojson',
+      data: `/data/neighborhoods/tracts-${vintageFor(currentYear)}.geojson`,
+      promoteId: 'GEOID',
+    });
+
+    map.addLayer({
+      id: 'tracts-fill',
+      type: 'fill',
+      source: 'tracts',
+      paint: {
+        'fill-color': ['coalesce', ['feature-state', 'fillColor'], NULL_COLOR],
+        'fill-opacity': 0.75,
+        'fill-color-transition': { duration: 400, delay: 0 },
+      },
+    }, firstSymbol);
+
+    map.addLayer({
+      id: 'tracts-line',
+      type: 'line',
+      source: 'tracts',
+      paint: {
+        'line-color': '#1E1612',
+        'line-width': 0.4,
+        'line-opacity': 0.3,
+      },
+    }, firstSymbol);
+
+    await applyMetric(currentYear, currentMetric);
+    bindControls();
+  });
+}
+
+init();
+</script>
+
+<style>
+  .neighborhoods {
+    padding-bottom: 4rem;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 1rem;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin: 0 0 0.75rem;
+  }
+
+  .page-desc {
+    color: var(--color-muted);
+    font-size: 1rem;
+    max-width: 54ch;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* ── Stitch divider ── */
+  .stitch-divider {
+    width: 100%;
+    height: 20px;
+    display: block;
+    margin: 0.5rem 0 1.5rem;
+  }
+  .stitch-divider path { stroke: var(--color-blue); }
+
+  /* ── Controls ── */
+  .controls {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem 1.5rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* Year control */
+  .year-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 200px;
+  }
+
+  .year-display {
+    font-family: var(--font-heading);
+    font-size: clamp(2.8rem, 6vw, 4.2rem);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .slider-bound {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 4px;
+    background: var(--color-muted);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    border: 2px solid var(--color-paper);
+    box-shadow: 0 1px 4px rgba(30,22,18,0.35);
+    cursor: grab;
+    transition: background 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    border: 2px solid var(--color-paper);
+    box-shadow: 0 1px 4px rgba(30,22,18,0.35);
+    cursor: grab;
+  }
+
+  /* Metric control */
+  .metric-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  .cat-tabs {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .cat-tab {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.35rem 0.85rem;
+    border: 1.5px solid var(--color-muted);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .cat-tab:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .cat-tab.active {
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+    background: rgba(91,143,168,0.08);
+  }
+
+  .metric-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0;
+  }
+
+  .metric-pill {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    background: none;
+    border: none;
+    padding: 0.15rem 0;
+    margin-right: 1rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.12s;
+  }
+
+  .metric-pill:hover {
+    color: var(--color-ink);
+  }
+
+  .metric-pill.active {
+    color: var(--color-blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--color-blue);
+  }
+
+  /* ── Map ── */
+  .map-wrap {
+    position: relative;
+    width: 100%;
+    height: 68vh;
+    min-height: 480px;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.25rem;
+    background: rgba(245,240,230,0.93);
+    border: 1px solid rgba(30,22,18,0.15);
+    border-radius: 2px;
+    padding: 0.65rem 0.8rem;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    color: var(--color-ink);
+    min-width: 180px;
+    backdrop-filter: blur(4px);
+  }
+
+  .legend-label {
+    font-weight: 500;
+    margin-bottom: 0.45rem;
+    color: var(--color-muted);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .legend-gradient {
+    height: 10px;
+    border-radius: 2px;
+    margin-bottom: 0.3rem;
+  }
+
+  .legend-bounds {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: var(--color-muted);
+  }
+
+  /* ── Tooltip ── */
+  .tooltip {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+    background: rgba(245,240,230,0.95);
+    border: 1px solid rgba(30,22,18,0.2);
+    border-radius: 2px;
+    padding: 0.5rem 0.65rem;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    max-width: 180px;
+    box-shadow: 0 2px 8px rgba(30,22,18,0.12);
+    z-index: 10;
+  }
+
+  .tooltip-name {
+    display: block;
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--color-ink);
+    margin-bottom: 0.2rem;
+  }
+
+  .tooltip-metric {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.15rem;
+  }
+
+  .tooltip-value {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  /* ── Footer ── */
+  .map-footer {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1rem 2rem 0;
+  }
+
+  .map-footer p {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 640px) {
+    .controls {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .year-control {
+      min-width: unset;
+    }
+
+    .map-wrap {
+      height: 60vw;
+      min-height: 320px;
+    }
+  }
+</style>
