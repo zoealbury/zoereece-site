@@ -1,0 +1,470 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="About">
+  <main class="main">
+
+    <!-- ─── Intro + Photo ─────────────────────────────── -->
+    <section class="intro">
+      <div class="photo-pin">
+        <img src="/photos/peru.JPG" alt="Zoe in Peru" />
+      </div>
+      <p class="intro-text">
+        hi! welcome to my website. i wanted to make a place where my creative
+        projects could live and where i can build something whenever i'm feeling
+        inspired.
+      </p>
+    </section>
+
+    <svg class="stitch-divider" viewBox="0 0 1200 20" preserveAspectRatio="none"
+         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M 0 10 Q 300 5 600 10 Q 900 15 1200 10"
+            stroke-width="2" stroke-dasharray="9 5" stroke-linecap="round" fill="none" />
+    </svg>
+
+    <!-- ─── Who I Am ───────────────────────────────────── -->
+    <section class="prose-section">
+      <div class="prose">
+        <p>
+          i'm usually doing something outdoors: soccer, backpacking, mountain
+          biking, running, yoga, or recently… the scary world of weight lifting.
+        </p>
+        <p>
+          i love classic novels, movies (think: A24 oscar bait, but open to all
+          genres), and obsessively tracking my health data on Garmin. i predict
+          my sleep score before checking in the morning to see how accurate my
+          self-assessment is.
+        </p>
+        <p>
+          i worked as a trip leader taking groups of students on backpacking
+          trips across the southeast for a few years. this inspired me to want
+          to thru-hike the AT but after attempting the 100-mile wilderness in
+          Maine, changed my mind. still like backpacking.
+        </p>
+        <p>
+          i love maps and city planning. big fan of
+          <a href="https://www.youtube.com/@CityNerd" target="_blank" rel="noopener">CityNerd on YouTube</a>.
+          Chicago's grid system has converted me to a passionate YIMBY urbanist
+          and wannabe city planner.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── Map Journey ────────────────────────────────── -->
+    <section class="journey-section">
+      <h2>places i've called home</h2>
+
+      <!-- Desktop SVG map -->
+      <div class="map-wrap">
+        <svg
+          class="journey-map"
+          viewBox="0 0 560 360"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Map of cities I've lived in"
+          role="img"
+        >
+          <!--
+            Flight-path shape (inspired by the plane-route illustration):
+            Atlanta (left) → small tight loop → S-curve → Chicago → steep climb → SF (top-right)
+            The loop crosses itself near x=148 where the approach (y=262) and
+            loop-bottom (y=271) intersect, creating the lasso knot.
+          -->
+          <path
+            class="map-path"
+            pathLength="1"
+            d="M 45,278
+               C 90,276 122,270 148,262
+               C 172,252 195,215 183,190
+               C 172,167 148,165 135,182
+               C 122,200 119,224 128,243
+               C 137,266 158,282 174,280
+               C 193,278 226,268 255,258
+               C 328,248 370,283 400,308
+               C 427,332 454,330 478,310
+               C 500,288 518,252 505,202
+               C 507,165 518,130 520,98"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+          />
+
+          <!-- ── Atlanta (start, left) — icon + label BELOW ── -->
+          <g class="city-stop" style="animation-delay: 0.3s">
+            <image href="/icons/atlanta.svg" x="19" y="288" width="52" height="52" />
+            <circle cx="45" cy="278" r="6" class="city-dot" />
+            <text x="45" y="348" class="city-label" text-anchor="middle">atlanta</text>
+            <text x="45" y="361" class="city-blurb" text-anchor="middle">(suburbs)</text>
+          </g>
+
+          <!-- ── Athens (after loop) — icon + label ABOVE ── -->
+          <g class="city-stop" style="animation-delay: 0.9s">
+            <image href="/icons/athens.svg" x="229" y="193" width="52" height="52" />
+            <circle cx="255" cy="258" r="6" class="city-dot" />
+            <text x="255" y="188" class="city-label" text-anchor="middle">athens, ga</text>
+            <text x="255" y="174" class="city-blurb" text-anchor="middle">go dawgs</text>
+          </g>
+
+          <!-- ── Chicago (S-curve peak) — icon + label BELOW ── -->
+          <g class="city-stop" style="animation-delay: 2.0s">
+            <image href="/icons/chicago.svg" x="479" y="212" width="52" height="52" />
+            <circle cx="505" cy="202" r="6" class="city-dot" />
+            <text x="505" y="272" class="city-label" text-anchor="middle">chicago</text>
+            <text x="505" y="285" class="city-blurb" text-anchor="middle">idk yet</text>
+          </g>
+
+          <!-- ── San Francisco (top-right end) — icon + label ABOVE-LEFT ── -->
+          <g class="city-stop" style="animation-delay: 2.8s">
+            <image href="/icons/sanfrancisco.svg" x="460" y="38" width="52" height="52" />
+            <circle cx="520" cy="98" r="6" class="city-dot" />
+            <text x="486" y="33" class="city-label" text-anchor="middle">san francisco</text>
+            <text x="486" y="20" class="city-blurb" text-anchor="middle">current home!</text>
+          </g>
+
+        </svg>
+      </div>
+
+      <!-- Mobile stacked list -->
+      <ol class="journey-mobile">
+        <li class="journey-stop">
+          <div class="stop-icon"><img src="/icons/atlanta.svg" alt="" /></div>
+          <div class="stop-info">
+            <span class="stop-name">Atlanta</span>
+            <span class="stop-blurb">(suburbs)</span>
+          </div>
+        </li>
+        <li class="journey-stop">
+          <div class="stop-icon"><img src="/icons/athens.svg" alt="" /></div>
+          <div class="stop-info">
+            <span class="stop-name">Athens, GA</span>
+            <span class="stop-blurb">go dawgs</span>
+          </div>
+        </li>
+        <li class="journey-stop">
+          <div class="stop-icon"><img src="/icons/chicago.svg" alt="" /></div>
+          <div class="stop-info">
+            <span class="stop-name">Chicago</span>
+            <span class="stop-blurb">idk yet</span>
+          </div>
+        </li>
+        <li class="journey-stop">
+          <div class="stop-icon"><img src="/icons/sanfrancisco.svg" alt="" /></div>
+          <div class="stop-info">
+            <span class="stop-name">San Francisco</span>
+            <span class="stop-blurb">current home!</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <svg class="stitch-divider" viewBox="0 0 1200 20" preserveAspectRatio="none"
+         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M 0 10 Q 300 5 600 10 Q 900 15 1200 10"
+            stroke-width="2" stroke-dasharray="9 5" stroke-linecap="round" fill="none" />
+    </svg>
+
+    <!-- ─── What I'm Making Here ───────────────────────── -->
+    <section class="prose-section">
+      <div class="prose">
+        <p>
+          i have always loved data. SQL is my best friend. i wrote my college
+          essays about using my graphing calculator to analyze Spotify data…
+          now i can't even remember if that was actually true or just an idea
+          to make me sound smart and quirky. either way, i am finally
+          attempting it on this website.
+        </p>
+        <p>
+          the projects here are a mix of data storytelling, maps, and things i
+          got curious about.
+        </p>
+        <p class="projects-link"><a href="/projects">→ see the projects</a></p>
+      </div>
+    </section>
+
+    <!-- ─── Footer links ──────────────────────────────── -->
+    <footer class="about-footer">
+      <p>currently reading + past favorites → <a href="https://www.goodreads.com/user/show/30496409-zoe-reece" target="_blank" rel="noopener">Goodreads</a></p>
+      <p>movies i've loved → <a href="https://letterboxd.com/zreece00/" target="_blank" rel="noopener">Letterboxd</a></p>
+    </footer>
+
+  </main>
+</Layout>
+
+<style>
+  .main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── Intro + Photo ─────────────────────────────────── */
+  .intro {
+    padding: 5rem 0 3rem;
+    max-width: 52rem;
+  }
+
+  .photo-pin {
+    float: right;
+    margin: 0 0 1.5rem 2.5rem;
+    width: 220px;
+    background: var(--color-paper);
+    padding: 10px 10px 36px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+    box-shadow: 4px 5px 0 var(--color-yellow);
+    transform: rotate(2.5deg);
+    position: relative;
+  }
+
+  .photo-pin::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 48px;
+    height: 14px;
+    background: rgba(212, 168, 71, 0.75);
+    border-radius: 1px;
+  }
+
+  .photo-pin img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .intro-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .intro::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+
+  /* ── Stitch divider ───────────────────────────────── */
+  .stitch-divider {
+    width: 100%;
+    height: 20px;
+    display: block;
+    margin: 0 0 2.5rem;
+  }
+
+  .stitch-divider path {
+    stroke: var(--color-red);
+  }
+
+  /* ── Prose sections ───────────────────────────────── */
+  .prose-section {
+    padding: 0 0 3rem;
+  }
+
+  .prose {
+    max-width: 52rem;
+  }
+
+  .prose p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--color-ink);
+    margin: 0 0 1.25rem;
+  }
+
+  .prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .projects-link a {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--color-red);
+    text-decoration: none;
+  }
+
+  .projects-link a:hover {
+    color: var(--color-ink);
+  }
+
+  /* ── Journey section ──────────────────────────────── */
+  .journey-section {
+    padding: 0 0 3.5rem;
+  }
+
+  .journey-section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 2rem;
+    color: var(--color-ink);
+  }
+
+  .map-wrap {
+    max-width: 52rem;
+  }
+
+  .journey-map {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  /* Dashed path draw animation */
+  .map-path {
+    stroke: var(--color-red);
+    /* 0.022 dash + 0.013 gap (as fraction of pathLength="1") ≈ 28 dashes */
+    stroke-dasharray: 0.022 0.013;
+    stroke-dashoffset: 1;
+    animation: draw-path 2.5s linear 0.3s forwards;
+  }
+
+  @keyframes draw-path {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* City stops */
+  .city-stop {
+    opacity: 0;
+    animation: pop-in 0.5s ease-out forwards;
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .city-dot {
+    fill: var(--color-red);
+    stroke: var(--color-paper);
+    stroke-width: 2;
+  }
+
+  .city-label {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 14px;
+    font-style: italic;
+    fill: var(--color-ink);
+  }
+
+  .city-blurb {
+    font-family: var(--font-body);
+    font-size: 11px;
+    fill: var(--color-muted);
+  }
+
+  /* Mobile stacked journey */
+  .journey-mobile {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  .journey-mobile::before {
+    content: '';
+    position: absolute;
+    left: 29px;
+    top: 30px;
+    bottom: 30px;
+    width: 2px;
+    background: var(--color-red);
+    opacity: 0.35;
+  }
+
+  .journey-stop {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+    position: relative;
+  }
+
+  .stop-icon {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border: 1.5px dashed var(--color-muted);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-paper);
+    position: relative;
+    z-index: 1;
+  }
+
+  .stop-icon img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+  }
+
+  .stop-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .stop-name {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--color-ink);
+  }
+
+  .stop-blurb {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  /* ── Footer links ─────────────────────────────────── */
+  .about-footer {
+    padding: 2rem 0 4rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+
+  .about-footer p {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    margin: 0 0 0.4rem;
+  }
+
+  .about-footer a {
+    color: var(--color-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .about-footer a:hover {
+    color: var(--color-ink);
+  }
+
+  /* ── Mobile ───────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .intro {
+      padding: 3rem 0 2rem;
+    }
+
+    .photo-pin {
+      float: none;
+      width: 100%;
+      margin: 0 0 1.75rem;
+      transform: rotate(1deg);
+    }
+
+    .map-wrap {
+      display: none;
+    }
+
+    .journey-mobile {
+      display: block;
+    }
+  }
+</style>
