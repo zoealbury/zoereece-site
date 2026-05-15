@@ -73,6 +73,7 @@ Specific rules:
 - Section dividers use SVG stitched lines, not <hr> elements
 - Project cards use a gallery wall metaphor — mismatched frame borders,
   slight rotation, box shadow
+  - never use the em dash '—' 
 
 ### Texture
 Background has a linen/paper texture overlay via public/texture*.png.

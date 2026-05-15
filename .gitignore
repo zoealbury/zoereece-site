@@ -20,5 +20,8 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# intermediate data fetch caches
+scripts/cache/
+
 # jetbrains setting folder
 .idea/

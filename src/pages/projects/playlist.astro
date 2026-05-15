@@ -63,6 +63,11 @@ const yearLabelXs = YEARS.map(y => {
   return i === -1 ? null : { year: y, x: (PAD + (i / (index.length-1)) * DATA_W).toFixed(1) };
 }).filter(Boolean) as Array<{ year: number; x: string }>;
 
+// Percentage positions for HTML year labels (don't scale with SVG viewport)
+const yearLabelPcts = yearLabelXs.map(({ year, x }) => ({
+  year, pct: ((parseFloat(x) / VB_W) * 100).toFixed(2),
+}));
+
 const yearFirstSlug: Record<number, string> = {};
 for (const p of index) { if (!(p.year in yearFirstSlug)) yearFirstSlug[p.year] = p.slug; }
 
@@ -131,6 +136,7 @@ const chartXs = chartPoints.map(p => p.x);
       <!-- ── Intro ──────────────────────────────────────────────────────── -->
       <header class="page-intro">
         <h1>playlist time machine</h1>
+        <p class="page-intro-sub">i've made a playlist every month since december 2016. almost 10 years of listening data!</p>
       </header>
 
       <!-- ── Arc Chart ─────────────────────────────────────────────────── -->
@@ -179,17 +185,18 @@ const chartXs = chartPoints.map(p => p.x);
             <polyline id="line-popularity" points={popPolyline} fill="none"
                       stroke="#5A9E7A" stroke-width="1.5" stroke-linejoin="round" />
 
-            {yearLabelXs.map(({ year, x }) => (
-              <text x={x} y={VB_H - 3} font-size="9" fill="rgba(30,22,18,0.35)"
-                    text-anchor="middle" font-family="DM Sans, system-ui, sans-serif">{year}</text>
-            ))}
-
             <line id="arcHairline" x1="0" y1={PAD} x2="0" y2={PAD + DATA_H}
                   stroke="rgba(30,22,18,0.3)" stroke-width="0.5"
                   style="display:none;pointer-events:none" />
             <rect id="arcHover" x={PAD} y="0" width={DATA_W} height={VB_H}
                   fill="transparent" style="cursor:crosshair" />
           </svg>
+          <!-- Year labels as HTML so they don't scale with SVG viewport width -->
+          <div class="arc-year-labels" aria-hidden="true">
+            {yearLabelPcts.map(({ year, pct }) => (
+              <span class="arc-year-label" style={`left:${pct}%`}>{year}</span>
+            ))}
+          </div>
           <div class="arc-tooltip" id="arcTooltip" style="display:none"></div>
         </div>
 
@@ -316,13 +323,18 @@ const chartXs = chartPoints.map(p => p.x);
 
                 <div class="chapter-top">
                   {p.imageUrl && (
-                    <div class="chapter-cover"
-                         style={`background-image:url('${p.imageUrl}')`}
-                         aria-hidden="true" />
+                    <a href={p.spotifyUrl} target="_blank" rel="noopener"
+                       class="cover-link" aria-label={`Open ${p.name} on Spotify`}>
+                      <div class="chapter-cover"
+                           style={`background-image:url('${p.imageUrl}')`} />
+                    </a>
                   )}
                   <div class="chapter-aside">
                     <div class="chapter-aside-header">
-                      <h2 class="chapter-title">{p.name}</h2>
+                      <h2 class="chapter-title">
+                        <a href={p.spotifyUrl} target="_blank" rel="noopener"
+                           class="title-link">{p.name}</a>
+                      </h2>
                       <span class="chapter-count">{p.trackCount} tracks</span>
                     </div>
                     {p.description && (
@@ -407,8 +419,14 @@ const chartXs = chartPoints.map(p => p.x);
     font-size: clamp(1.8rem, 4vw, 2.75rem);
     letter-spacing: -0.02em;
     font-weight: 600;
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.6rem;
     color: var(--color-ink);
+  }
+  .page-intro-sub {
+    font-size: 1rem;
+    color: var(--color-muted);
+    margin: 0;
+    max-width: 42rem;
   }
 
   /* ── Arc chart ──────────────────────────────────────────────────────────── */
@@ -443,6 +461,15 @@ const chartXs = chartPoints.map(p => p.x);
 
   .arc-wrap { position: relative; }
   .arc-svg { width: 100%; height: 140px; display: block; }
+  .arc-year-labels { position: absolute; bottom: 4px; left: 0; right: 0; pointer-events: none; }
+  .arc-year-label  {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    color: rgba(30,22,18,0.35);
+    font-family: var(--font-body);
+    white-space: nowrap;
+  }
   .arc-tooltip {
     position: absolute;
     background: var(--color-paper);
@@ -547,11 +574,16 @@ const chartXs = chartPoints.map(p => p.x);
   }
 
   .chapter-top { display: flex; }
+  .cover-link { display: block; flex-shrink: 0; }
+  .cover-link:hover .chapter-cover { opacity: 0.85; }
   .chapter-cover {
-    width: 110px; height: 110px; flex-shrink: 0;
+    width: 110px; height: 110px;
     background-size: cover; background-position: center;
     background-color: rgba(30,22,18,0.06);
+    transition: opacity 0.15s;
   }
+  .title-link { color: inherit; text-decoration: none; }
+  .title-link:hover { color: var(--color-red); }
   .chapter-aside {
     flex: 1; padding: 0.875rem 1rem;
     display: flex; flex-direction: column; justify-content: center; gap: 0.35rem;

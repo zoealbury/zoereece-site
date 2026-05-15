@@ -1,0 +1,155 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.htl { font-family: var(--font-sans); display: flex; flex-direction: column; gap: 1rem; }
+
+.htl-arc { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; background: var(--color-background-primary); }
+.htl-arc-label { font-size: 11px; color: var(--color-text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.75rem; }
+
+.scrubber-wrap { overflow-x: auto; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); background: var(--color-background-secondary); }
+.scrubber-inner { display: flex; gap: 0; min-width: max-content; padding: 1rem; gap: 8px; }
+
+.month-card { width: 120px; flex-shrink: 0; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; background: var(--color-background-primary); cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+.month-card:hover { border-color: var(--color-border-secondary); transform: translateY(-2px); }
+.month-card.active { border-color: var(--color-border-primary); transform: translateY(-2px); }
+
+.card-img { width: 100%; height: 80px; background: var(--color-background-secondary); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.card-img-inner { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--color-text-tertiary); }
+.card-mood-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }
+
+.card-body { padding: 6px 8px; }
+.card-month { font-size: 10px; font-weight: 500; color: var(--color-text-primary); }
+.card-location { font-size: 9px; color: var(--color-text-tertiary); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-mini-bars { display: flex; gap: 2px; margin-top: 5px; align-items: flex-end; height: 16px; }
+.mini-bar { width: 10px; border-radius: 2px 2px 0 0; flex-shrink: 0; }
+
+.detail-panel { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); background: var(--color-background-primary); overflow: hidden; display: none; }
+.detail-panel.visible { display: block; }
+.detail-img-strip { width: 100%; height: 160px; background: var(--color-background-secondary); display: flex; align-items: center; justify-content: center; position: relative; }
+.detail-img-label { font-size: 12px; color: var(--color-text-tertiary); }
+.detail-body { padding: 1.25rem; }
+.detail-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+.detail-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+.detail-location { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.detail-meta { font-size: 12px; color: var(--color-text-tertiary); text-align: right; }
+.detail-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 1.5rem; margin-bottom: 1rem; }
+.detail-bar-row { display: flex; flex-direction: column; gap: 4px; }
+.detail-bar-label { font-size: 11px; color: var(--color-text-tertiary); display: flex; justify-content: space-between; }
+.detail-bar-track { height: 5px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; }
+.detail-bar-fill { height: 100%; border-radius: 99px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 1rem; }
+.detail-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); }
+.detail-tag.decade { background: #EEEDFE; color: #3C3489; }
+.detail-tracks { border-top: 0.5px solid var(--color-border-tertiary); padding-top: 0.75rem; }
+.detail-tracks-label { font-size: 11px; color: var(--color-text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.track { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px; }
+.track:last-child { border-bottom: none; }
+.track-name { color: var(--color-text-primary); }
+.track-artist { font-size: 11px; color: var(--color-text-tertiary); }
+.track-badge { font-size: 9px; padding: 1px 6px; border-radius: 99px; background: #EEEDFE; color: #3C3489; }
+</style>
+
+<h2 class="sr-only">Horizontal timeline version of the Playlist Time Machine showing scrollable month cards and a detail panel below</h2>
+
+<div class="htl">
+
+  <div class="htl-arc">
+    <div class="htl-arc-label">scrub through your history</div>
+    <div class="scrubber-wrap">
+      <div class="scrubber-inner" id="scrubber"></div>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-img-strip" id="detailImg">
+      <div class="detail-img-label" id="detailImgLabel">📷 photo from this month</div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-top">
+        <div>
+          <div class="detail-title" id="detailTitle"></div>
+          <div class="detail-location"><i class="ti ti-map-pin" aria-hidden="true" style="font-size:13px;color:var(--color-text-tertiary)"></i><span id="detailLocation"></span></div>
+        </div>
+        <div class="detail-meta" id="detailMeta"></div>
+      </div>
+      <div class="detail-bars" id="detailBars"></div>
+      <div class="detail-tags" id="detailTags"></div>
+      <div class="detail-tracks">
+        <div class="detail-tracks-label">tracks</div>
+        <div id="detailTrackList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const months = [
+  { slug:"2016-12", short:"dec '16", title:"december 2016", location:"San Francisco, CA", tracks:24, energy:0.61, valence:0.43, bpm:118, dance:0.59, genres:["indie rock","dream pop"], decade:"2010s", color:"#AFA9EC", trackList:[{name:"Motion Picture Soundtrack",artist:"Radiohead",decade:"2000s"},{name:"Slow Burn",artist:"Kacey Musgraves",decade:"2010s"}] },
+  { slug:"2017-01", short:"jan '17", title:"january 2017", location:"San Francisco, CA", tracks:28, energy:0.72, valence:0.48, bpm:124, dance:0.65, genres:["indie rock","post-punk"], decade:"2010s", color:"#7F77DD", trackList:[{name:"Electric Feel",artist:"MGMT",decade:"2000s"},{name:"Do I Wanna Know?",artist:"Arctic Monkeys",decade:"2010s"}] },
+  { slug:"2017-02", short:"feb '17", title:"february 2017", location:"Tahoe City, CA", tracks:22, energy:0.41, valence:0.31, bpm:98, dance:0.44, genres:["folk","acoustic"], decade:"2010s", color:"#D85A30", trackList:[{name:"Holocene",artist:"Bon Iver",decade:"2010s"},{name:"Lua",artist:"Bright Eyes",decade:"2000s"}] },
+  { slug:"2017-03", short:"mar '17", title:"march 2017", location:"Portland, OR", tracks:31, energy:0.81, valence:0.74, bpm:132, dance:0.77, genres:["pop","funk"], decade:"2010s", color:"#1D9E75", trackList:[{name:"Redbone",artist:"Childish Gambino",decade:"2010s"},{name:"Come & Get It Bae",artist:"Pharrell Williams",decade:"2010s"}] },
+  { slug:"2017-04", short:"apr '17", title:"april 2017", location:"San Francisco, CA", tracks:19, energy:0.58, valence:0.52, bpm:112, dance:0.60, genres:["alternative","indie"], decade:"2010s", color:"#7F77DD", trackList:[{name:"The Less I Know the Better",artist:"Tame Impala",decade:"2010s"}] },
+  { slug:"2017-05", short:"may '17", title:"may 2017", location:"Big Sur, CA", tracks:26, energy:0.66, valence:0.68, bpm:120, dance:0.63, genres:["indie pop","psych"], decade:"2010s", color:"#1D9E75", trackList:[{name:"Green Eyes",artist:"Wavves",decade:"2010s"}] },
+  { slug:"2017-06", short:"jun '17", title:"june 2017", location:"Seattle, WA", tracks:30, energy:0.77, valence:0.71, bpm:128, dance:0.72, genres:["pop","dance"], decade:"2010s", color:"#1D9E75", trackList:[{name:"Feel It Still",artist:"Portugal. The Man",decade:"2010s"}] },
+  { slug:"2017-07", short:"jul '17", title:"july 2017", location:"Joshua Tree, CA", tracks:27, energy:0.69, valence:0.65, bpm:122, dance:0.68, genres:["desert rock","indie"], decade:"2010s", color:"#BA7517", trackList:[] },
+  { slug:"2017-08", short:"aug '17", title:"august 2017", location:"San Francisco, CA", tracks:23, energy:0.55, valence:0.49, bpm:110, dance:0.58, genres:["r&b","soul"], decade:"2010s", color:"#7F77DD", trackList:[] },
+];
+
+let activeSlug = null;
+
+function moodColor(v) {
+  return v > 0.6 ? '#1D9E75' : v > 0.4 ? '#7F77DD' : '#D85A30';
+}
+
+function buildScrubber() {
+  const container = document.getElementById('scrubber');
+  container.innerHTML = months.map(m => {
+    const barHeights = [
+      Math.round(m.valence * 16),
+      Math.round(m.energy * 16),
+      Math.round(m.dance * 16),
+    ];
+    const barColors = [moodColor(m.valence), '#1D9E75', '#7F77DD'];
+    return `<div class="month-card" id="card-${m.slug}" onclick="selectMonth('${m.slug}')">
+      <div class="card-img">
+        <div class="card-img-inner">📷</div>
+        <div class="card-mood-bar" style="background:${moodColor(m.valence)}"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-month">${m.short}</div>
+        <div class="card-location">${m.location.split(',')[0]}</div>
+        <div class="card-mini-bars">
+          ${barColors.map((c,i)=>`<div class="mini-bar" style="height:${barHeights[i]}px;background:${c}"></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectMonth(slug) {
+  document.querySelectorAll('.month-card').forEach(c=>c.classList.remove('active'));
+  if(activeSlug === slug) { activeSlug = null; document.getElementById('detailPanel').classList.remove('visible'); return; }
+  activeSlug = slug;
+  document.getElementById('card-'+slug).classList.add('active');
+  const m = months.find(x=>x.slug===slug);
+  document.getElementById('detailPanel').classList.add('visible');
+  document.getElementById('detailImgLabel').textContent = '📷 ' + m.location;
+  document.getElementById('detailTitle').textContent = m.title;
+  document.getElementById('detailLocation').textContent = m.location;
+  document.getElementById('detailMeta').innerHTML = `${m.tracks} tracks<br>avg ${m.bpm} bpm`;
+  document.getElementById('detailBars').innerHTML = [
+    {label:'mood (valence)',val:m.valence,color:moodColor(m.valence)},
+    {label:'energy',val:m.energy,color:moodColor(m.energy)},
+    {label:'danceability',val:m.dance,color:'#7F77DD'},
+    {label:'acousticness',val:0.35,color:'#888780'},
+  ].map(b=>`<div class="detail-bar-row">
+    <div class="detail-bar-label"><span>${b.label}</span><span>${Math.round(b.val*100)}</span></div>
+    <div class="detail-bar-track"><div class="detail-bar-fill" style="width:${b.val*100}%;background:${b.color}"></div></div>
+  </div>`).join('');
+  document.getElementById('detailTags').innerHTML = `<span class="detail-tag decade">${m.decade}</span>${m.genres.map(g=>`<span class="detail-tag">${g}</span>`).join('')}`;
+  document.getElementById('detailTrackList').innerHTML = m.trackList.length ? m.trackList.map(t=>`<div class="track"><div><div class="track-name">${t.name}</div><div class="track-artist">${t.artist}</div></div><span class="track-badge">${t.decade}</span></div>`).join('') : `<div style="font-size:12px;color:var(--color-text-tertiary);padding:8px 0">full track list loads from data</div>`;
+}
+
+buildScrubber();
+</script>

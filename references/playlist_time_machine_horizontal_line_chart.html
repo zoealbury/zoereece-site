@@ -1,0 +1,211 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.ptm { font-family: var(--font-sans); display: flex; flex-direction: column; gap: 1.5rem; }
+
+.arc-section { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; background: var(--color-background-primary); }
+.arc-label { font-size: 11px; color: var(--color-text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem; }
+.arc-wrap { position: relative; }
+.arc-svg { width: 100%; display: block; }
+.arc-tooltip { position: absolute; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px 12px; font-size: 12px; color: var(--color-text-primary); pointer-events: none; display: none; white-space: nowrap; box-shadow: none; }
+.arc-tooltip .tt-month { font-weight: 500; margin-bottom: 4px; }
+.arc-tooltip .tt-row { display: flex; align-items: center; gap: 6px; color: var(--color-text-secondary); }
+.arc-tooltip .tt-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.arc-legend { display: flex; gap: 1.25rem; margin-top: 0.75rem; }
+.arc-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
+.arc-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.main-layout { display: grid; grid-template-columns: 160px 1fr; gap: 0; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; background: var(--color-background-primary); }
+
+.sidebar { border-right: 0.5px solid var(--color-border-tertiary); padding: 1rem; background: var(--color-background-secondary); }
+.sidebar-label { font-size: 11px; color: var(--color-text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.year-list { display: flex; flex-direction: column; gap: 2px; }
+.year-btn { font-size: 12px; color: var(--color-text-secondary); padding: 4px 8px; border-radius: var(--border-radius-md); cursor: pointer; text-align: left; background: none; border: none; font-family: var(--font-sans); }
+.year-btn:hover, .year-btn.active { background: var(--color-background-primary); color: var(--color-text-primary); font-weight: 500; }
+
+.chapters { overflow-y: auto; max-height: 520px; padding: 1rem; display: flex; flex-direction: column; gap: 0.875rem; }
+
+.chapter { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; background: var(--color-background-primary); cursor: pointer; transition: border-color 0.15s; }
+.chapter:hover { border-color: var(--color-border-secondary); }
+.chapter.active { border-color: var(--color-border-primary); }
+
+.chapter-img { width: 100%; height: 110px; object-fit: cover; display: block; background: var(--color-background-secondary); position: relative; }
+.chapter-img-placeholder { width: 100%; height: 110px; background: linear-gradient(135deg, #EEEDFE 0%, #E1F5EE 100%); display: flex; align-items: center; justify-content: center; }
+.chapter-img-placeholder span { font-size: 11px; color: var(--color-text-tertiary); }
+
+.chapter-body { padding: 0.875rem 1rem; }
+.chapter-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.125rem; }
+.chapter-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.chapter-tracks { font-size: 11px; color: var(--color-text-tertiary); }
+.chapter-location { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 4px; }
+
+.bars { display: flex; flex-direction: column; gap: 4px; margin-bottom: 0.75rem; }
+.bar-row { display: flex; align-items: center; gap: 8px; }
+.bar-label { font-size: 10px; color: var(--color-text-tertiary); width: 66px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 4px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; }
+.bar-value { font-size: 10px; color: var(--color-text-tertiary); width: 24px; text-align: right; flex-shrink: 0; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); }
+.tag.decade { background: #EEEDFE; color: #3C3489; }
+
+.expanded-section { display: none; border-top: 0.5px solid var(--color-border-tertiary); padding: 0.75rem 1rem; }
+.chapter.active .expanded-section { display: block; }
+.track { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 11px; }
+.track:last-child { border-bottom: none; }
+.track-left { display: flex; flex-direction: column; gap: 1px; }
+.track-name { color: var(--color-text-primary); }
+.track-artist { color: var(--color-text-tertiary); font-size: 10px; }
+.track-badge { font-size: 9px; padding: 1px 5px; border-radius: 99px; background: #EEEDFE; color: #3C3489; flex-shrink: 0; }
+</style>
+
+<h2 class="sr-only">Monthly Playlist Time Machine — updated concept with photo headers, location labels, and interactive mood arc</h2>
+
+<div class="ptm">
+
+  <div class="arc-section">
+    <div class="arc-label">mood + energy arc · all time</div>
+    <div class="arc-wrap" id="arcWrap">
+      <svg class="arc-svg" id="arcSvg" viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+      <div class="arc-tooltip" id="arcTooltip">
+        <div class="tt-month" id="ttMonth"></div>
+        <div class="tt-row"><div class="tt-dot" style="background:#7F77DD"></div><span id="ttValence"></span></div>
+        <div class="tt-row"><div class="tt-dot" style="background:#1D9E75"></div><span id="ttEnergy"></span></div>
+      </div>
+    </div>
+    <div class="arc-legend">
+      <div class="arc-legend-item"><div class="arc-legend-dot" style="background:#7F77DD"></div>valence (mood)</div>
+      <div class="arc-legend-item"><div class="arc-legend-dot" style="background:#1D9E75"></div>energy</div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div class="sidebar">
+      <div class="sidebar-label" style="margin-bottom:0.75rem">jump to</div>
+      <div class="year-list" id="yearList"></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+  </div>
+
+</div>
+
+<script>
+const months = [
+  { slug:"2016-12", title:"december 2016", location:"San Francisco, CA", tracks:24, energy:0.61, valence:0.43, bpm:118, dance:0.59, genres:["indie rock","dream pop"], decade:"2010s", trackList:[{name:"Motion Picture Soundtrack",artist:"Radiohead",decade:"2000s"},{name:"Slow Burn",artist:"Kacey Musgraves",decade:"2010s"}] },
+  { slug:"2017-01", title:"january 2017", location:"San Francisco, CA", tracks:28, energy:0.72, valence:0.48, bpm:124, dance:0.65, genres:["indie rock","post-punk"], decade:"2010s", trackList:[{name:"Electric Feel",artist:"MGMT",decade:"2000s"},{name:"Do I Wanna Know?",artist:"Arctic Monkeys",decade:"2010s"}] },
+  { slug:"2017-02", title:"february 2017", location:"Tahoe City, CA", tracks:22, energy:0.41, valence:0.31, bpm:98, dance:0.44, genres:["folk","acoustic"], decade:"2010s", trackList:[{name:"Holocene",artist:"Bon Iver",decade:"2010s"},{name:"Lua",artist:"Bright Eyes",decade:"2000s"}] },
+  { slug:"2017-03", title:"march 2017", location:"Portland, OR", tracks:31, energy:0.81, valence:0.74, bpm:132, dance:0.77, genres:["pop","funk","indie pop"], decade:"2010s", trackList:[{name:"Redbone",artist:"Childish Gambino",decade:"2010s"},{name:"Come & Get It Bae",artist:"Pharrell Williams",decade:"2010s"}] },
+  { slug:"2017-04", title:"april 2017", location:"San Francisco, CA", tracks:19, energy:0.58, valence:0.52, bpm:112, dance:0.60, genres:["alternative","indie"], decade:"2010s", trackList:[{name:"The Less I Know the Better",artist:"Tame Impala",decade:"2010s"}] },
+];
+
+const years = [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+let activeSlug = null;
+
+function barColor(val, type) {
+  if (type === 'valence') return val > 0.6 ? '#1D9E75' : val > 0.4 ? '#7F77DD' : '#D85A30';
+  if (type === 'energy') return val > 0.7 ? '#D85A30' : val > 0.5 ? '#7F77DD' : '#1D9E75';
+  return '#7F77DD';
+}
+
+function renderChapters() {
+  const container = document.getElementById('chapters');
+  container.innerHTML = months.map(ch => {
+    const isActive = ch.slug === activeSlug;
+    return `<div class="chapter${isActive?' active':''}" onclick="activate('${ch.slug}')">
+      <div class="chapter-img-placeholder">
+        <span>📷 ${ch.location}</span>
+      </div>
+      <div class="chapter-body">
+        <div class="chapter-header">
+          <div class="chapter-title">${ch.title}</div>
+          <div class="chapter-tracks">${ch.tracks} tracks</div>
+        </div>
+        <div class="chapter-location"><i class="ti ti-map-pin" aria-hidden="true" style="font-size:12px;color:var(--color-text-tertiary)"></i>${ch.location}</div>
+        <div class="bars">
+          <div class="bar-row"><span class="bar-label">mood</span><div class="bar-track"><div class="bar-fill" style="width:${ch.valence*100}%;background:${barColor(ch.valence,'valence')}"></div></div><span class="bar-value">${Math.round(ch.valence*100)}</span></div>
+          <div class="bar-row"><span class="bar-label">energy</span><div class="bar-track"><div class="bar-fill" style="width:${ch.energy*100}%;background:${barColor(ch.energy,'energy')}"></div></div><span class="bar-value">${Math.round(ch.energy*100)}</span></div>
+          <div class="bar-row"><span class="bar-label">danceability</span><div class="bar-track"><div class="bar-fill" style="width:${ch.dance*100}%;background:#7F77DD"></div></div><span class="bar-value">${Math.round(ch.dance*100)}</span></div>
+          <div class="bar-row"><span class="bar-label">avg bpm</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(ch.bpm/180*100,100)}%;background:#888780"></div></div><span class="bar-value">${ch.bpm}</span></div>
+        </div>
+        <div class="tags">
+          <span class="tag decade">${ch.decade}</span>
+          ${ch.genres.map(g=>`<span class="tag">${g}</span>`).join('')}
+        </div>
+      </div>
+      ${isActive ? `<div class="expanded-section">
+        ${ch.trackList.map(t=>`<div class="track"><div class="track-left"><div class="track-name">${t.name}</div><div class="track-artist">${t.artist}</div></div><span class="track-badge">${t.decade}</span></div>`).join('')}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderYears() {
+  const list = document.getElementById('yearList');
+  list.innerHTML = years.map(y => `<button class="year-btn" onclick="jumpYear(${y},event)">${y}</button>`).join('');
+}
+
+function activate(slug) {
+  activeSlug = activeSlug === slug ? null : slug;
+  renderChapters();
+}
+
+function jumpYear(y, e) {
+  document.querySelectorAll('.year-btn').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+}
+
+function buildArc() {
+  const svg = document.getElementById('arcSvg');
+  const W = 640, H = 120, pad = 20;
+  const n = months.length;
+  const xs = months.map((_,i) => pad + (i/(n-1))*(W-pad*2));
+  const vy = months.map(m => pad + (1-m.valence)*(H-pad*2));
+  const ey = months.map(m => pad + (1-m.energy)*(H-pad*2));
+
+  const toPath = pts => 'M' + pts.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join(' L');
+
+  svg.innerHTML = `
+    <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+    ${years.slice(0,5).map((y,i)=>{
+      const x = pad + (i/(4))*(W-pad*2);
+      return `<text x="${x}" y="${H-4}" font-size="9" fill="var(--color-text-tertiary)" text-anchor="middle">${y}</text>`;
+    }).join('')}
+    <polyline points="${xs.map((x,i)=>`${x},${vy[i]}`).join(' ')}" fill="none" stroke="#7F77DD" stroke-width="1.5" stroke-linejoin="round"/>
+    <polyline points="${xs.map((x,i)=>`${x},${ey[i]}`).join(' ')}" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linejoin="round"/>
+    ${months.map((m,i)=>`
+      <circle cx="${xs[i]}" cy="${vy[i]}" r="3" fill="#7F77DD" class="arc-dot" data-i="${i}"/>
+      <circle cx="${xs[i]}" cy="${ey[i]}" r="3" fill="#1D9E75" class="arc-dot" data-i="${i}"/>
+    `).join('')}
+    <rect x="${pad}" y="0" width="${W-pad*2}" height="${H}" fill="transparent" id="arcHover"/>
+  `;
+
+  const wrap = document.getElementById('arcWrap');
+  const tooltip = document.getElementById('arcTooltip');
+  const hoverRect = svg.querySelector('#arcHover');
+
+  hoverRect.addEventListener('mousemove', e => {
+    const svgRect = svg.getBoundingClientRect();
+    const mouseX = (e.clientX - svgRect.left) / svgRect.width * W;
+    let closest = 0, minDist = Infinity;
+    xs.forEach((x,i) => { const d = Math.abs(x-mouseX); if(d<minDist){minDist=d;closest=i;} });
+    const m = months[closest];
+    document.getElementById('ttMonth').textContent = m.title + ' · ' + m.location;
+    document.getElementById('ttValence').textContent = `valence ${Math.round(m.valence*100)}`;
+    document.getElementById('ttEnergy').textContent = `energy ${Math.round(m.energy*100)}`;
+    const pct = xs[closest]/W;
+    const left = pct > 0.7 ? 'auto' : (e.clientX - svgRect.left + 12) + 'px';
+    const right = pct > 0.7 ? (svgRect.width - (e.clientX - svgRect.left) + 12) + 'px' : 'auto';
+    tooltip.style.left = left;
+    tooltip.style.right = right;
+    tooltip.style.top = (e.clientY - svgRect.top - 60) + 'px';
+    tooltip.style.display = 'block';
+  });
+
+  hoverRect.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+}
+
+renderChapters();
+renderYears();
+buildArc();
+</script>
