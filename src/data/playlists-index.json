@@ -3803,12 +3803,12 @@
     "spotifyUrl": "https://open.spotify.com/playlist/2583KZXNJ64p2J0yHdd7h5",
     "avgEnergy": null,
     "avgValence": null,
-    "avgTempo": null,
-    "avgDanceability": null,
+    "avgTempo": 143.0361,
+    "avgDanceability": 0.4213,
     "avgAcousticness": null,
     "avgInstrumentalness": null,
     "avgLoudness": null,
-    "majorPercentage": null,
+    "majorPercentage": 1,
     "decadeBreakdown": {
       "2020s": 0.8462,
       "2000s": 0.0385,
@@ -3823,7 +3823,9 @@
       "pop"
     ],
     "avgPopularity": 59,
-    "uniqueArtistCount": 20
+    "uniqueArtistCount": 20,
+    "audioFeaturesSource": "acousticbrainz",
+    "abCoverage": 0.1923
   },
   {
     "slug": "2026-04",
@@ -3836,12 +3838,12 @@
     "spotifyUrl": "https://open.spotify.com/playlist/2Upqqvu1Ju2rlNjJIDWica",
     "avgEnergy": null,
     "avgValence": null,
-    "avgTempo": null,
-    "avgDanceability": null,
+    "avgTempo": 124.7612,
+    "avgDanceability": 0.4554,
     "avgAcousticness": null,
     "avgInstrumentalness": null,
     "avgLoudness": null,
-    "majorPercentage": null,
+    "majorPercentage": 0.8571,
     "decadeBreakdown": {
       "2020s": 0.7391,
       "1980s": 0.1304,
@@ -3854,7 +3856,9 @@
       "electronic"
     ],
     "avgPopularity": 56,
-    "uniqueArtistCount": 23
+    "uniqueArtistCount": 23,
+    "audioFeaturesSource": "acousticbrainz",
+    "abCoverage": 0.3043
   },
   {
     "slug": "2026-05",
@@ -3867,12 +3871,12 @@
     "spotifyUrl": "https://open.spotify.com/playlist/5bjnoQqgPylfMkiBcX53dt",
     "avgEnergy": null,
     "avgValence": null,
-    "avgTempo": null,
-    "avgDanceability": null,
+    "avgTempo": 129.8383,
+    "avgDanceability": 0.407,
     "avgAcousticness": null,
     "avgInstrumentalness": null,
     "avgLoudness": null,
-    "majorPercentage": null,
+    "majorPercentage": 0,
     "decadeBreakdown": {
       "2010s": 0.375,
       "2020s": 0.5,
@@ -3885,6 +3889,8 @@
       "rock"
     ],
     "avgPopularity": 61,
-    "uniqueArtistCount": 8
+    "uniqueArtistCount": 8,
+    "audioFeaturesSource": "acousticbrainz",
+    "abCoverage": 0.125
   }
 ]

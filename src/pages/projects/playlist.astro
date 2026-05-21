@@ -56,8 +56,10 @@ const yearLabelPcts = yearLabelXs.map(({ year, x }) => ({
   year, pct: ((parseFloat(x) / VB_W) * 100).toFixed(2),
 }));
 
+// Iterate reversed so each year maps to its LAST month (highest slug),
+// which is the first card rendered for that year in the newest-first list.
 const yearFirstSlug: Record<number, string> = {};
-for (const p of index) { if (!(p.year in yearFirstSlug)) yearFirstSlug[p.year] = p.slug; }
+for (const p of [...index].reverse()) { if (!(p.year in yearFirstSlug)) yearFirstSlug[p.year] = p.slug; }
 
 // ── Genre visualizations ──────────────────────────────────────────────────────
 const GENRE_LIST = ['folk/country','rock','pop','hip-hop','r&b/soul','indie/alt','electronic','jazz'] as const;
@@ -841,6 +843,15 @@ const chartXs = chartPoints.map(p => p.x);
   YEARS.forEach(y => {
     const el = document.querySelector(`.chapter[data-year="${y}"]`);
     if (el) obs.observe(el);
+  });
+
+  // Immediate active state on click (observer is async; this gives instant feedback)
+  document.querySelectorAll('.year-btn, .mobile-year-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const year = btn.dataset.year;
+      yearBtns.forEach(b => b.classList.toggle('active', b.dataset.year === year));
+      mobileYearBtns.forEach(b => b.classList.toggle('active', b.dataset.year === year));
+    });
   });
 
   // ── Mobile: hide non-tempo lines by default ───────────────────────────────

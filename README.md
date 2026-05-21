@@ -32,19 +32,24 @@ Data lives in: src/data/playlists/
 The playlist data is static JSON committed to the repo. It does not auto-refresh.
 Run these scripts manually whenever you need to update, then commit and push.
 
+**Important:** `refresh-spotify` overwrites the playlist JSON with a fresh Spotify snapshot,
+which resets all audio features (tempo, mood, danceability) to null since Spotify blocks that API.
+Always follow up with `apply-audio-features` to re-apply the cached AcousticBrainz data.
+The `refresh` script chains all three steps automatically.
+
 **When you add a new monthly playlist to Spotify:**
 ```bash
-npm run refresh-spotify
-npm run copy-playlists
+npm run refresh
 git add src/data/ public/data/playlists/
 git commit -m "Add [month year] playlist"
 git push
 ```
-`refresh-spotify` automatically finds the highest YYYY-MM slug (your newest playlist).
+`refresh` = refresh-spotify (finds latest slug) + apply-audio-features + copy-playlists, all in one.
 
 **When you change the cover or description of an older playlist:**
 ```bash
 npm run refresh-spotify -- --slug 2026-03
+npm run apply-audio-features
 npm run copy-playlists
 git add src/data/ public/data/playlists/
 git commit -m "Refresh [month year] playlist data"
@@ -52,15 +57,16 @@ git push
 ```
 Replace `2026-03` with the YYYY-MM of whichever month you updated.
 
-**To do a full re-fetch of all 114 months** (e.g. after changes to the scripts):
+**To do a full re-fetch of all months** (e.g. after changes to the scripts):
 ```bash
 npm run fetch-spotify
+npm run apply-audio-features
 npm run copy-playlists
 git add src/data/ public/data/playlists/
 git commit -m "Re-fetch all playlist data"
 git push
 ```
-Note: the full fetch takes ~15 minutes.
+Note: the full fetch takes ~15 minutes. `apply-audio-features` takes seconds (reads from local cache).
 
 ### Neighborhood Change Explorer (/projects/neighborhoods)
 A map-first storytelling tool showing how San Francisco neighborhoods have changed 

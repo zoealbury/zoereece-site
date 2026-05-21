@@ -362,7 +362,8 @@ async function phaseB(isrcToMbid, abCache) {
 // ---------------------------------------------------------------------------
 
 async function main() {
-  const useCsv = process.argv.includes('--csv')
+  const useCsv    = process.argv.includes('--csv')
+  const applyOnly = process.argv.includes('--apply-only')
   await ensureDir(CACHE_DIR)
 
   // Load ISRC → MBID map
@@ -387,15 +388,23 @@ async function main() {
   }
 
   // Phase A
-  log('--- Phase A: fetching audio features ---')
-  if (useCsv) {
-    log('CSV mode: streaming AcousticBrainz CSV dumps')
-    const csvFeatures = await phaseACsv(mbids)
-    Object.assign(abCache, csvFeatures)
-    await fs.writeFile(AB_FILE, JSON.stringify(abCache, null, 2), 'utf8')
-    log(`CSV features written to cache (${Object.keys(abCache).length} entries)`)
+  if (applyOnly) {
+    log('--- Phase A: skipped (--apply-only mode, using existing cache) ---')
+    if (Object.keys(abCache).length === 0) {
+      console.error('[ab] No existing AB cache found. Run without --apply-only first to build the cache.')
+      process.exit(1)
+    }
   } else {
-    abCache = await phaseAApi(mbids, abCache)
+    log('--- Phase A: fetching audio features ---')
+    if (useCsv) {
+      log('CSV mode: streaming AcousticBrainz CSV dumps')
+      const csvFeatures = await phaseACsv(mbids)
+      Object.assign(abCache, csvFeatures)
+      await fs.writeFile(AB_FILE, JSON.stringify(abCache, null, 2), 'utf8')
+      log(`CSV features written to cache (${Object.keys(abCache).length} entries)`)
+    } else {
+      abCache = await phaseAApi(mbids, abCache)
+    }
   }
 
   // Phase B

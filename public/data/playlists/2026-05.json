@@ -9,12 +9,12 @@
   "spotifyUrl": "https://open.spotify.com/playlist/5bjnoQqgPylfMkiBcX53dt",
   "avgEnergy": null,
   "avgValence": null,
-  "avgTempo": null,
-  "avgDanceability": null,
+  "avgTempo": 129.8383,
+  "avgDanceability": 0.407,
   "avgAcousticness": null,
   "avgInstrumentalness": null,
   "avgLoudness": null,
-  "majorPercentage": null,
+  "majorPercentage": 0,
   "decadeBreakdown": {
     "2010s": 0.375,
     "2020s": 0.5,
@@ -180,16 +180,24 @@
       "isrc": "USWB10200893",
       "energy": null,
       "valence": null,
-      "tempo": null,
-      "danceability": null,
+      "tempo": 129.838317871,
+      "danceability": 0.407,
       "acousticness": null,
       "instrumentalness": null,
       "speechiness": null,
       "loudness": null,
-      "mode": null,
+      "mode": 0,
       "liveness": null,
-      "key": null,
-      "timeSignature": null
+      "key": 5,
+      "timeSignature": null,
+      "timbre": null,
+      "moodHappy": null,
+      "moodSad": null,
+      "moodAggressive": null,
+      "moodRelaxed": null,
+      "moodParty": null,
+      "moodElectronic": null,
+      "moodAcoustic": null
     },
     {
       "name": "Hit the Wall",
@@ -245,5 +253,7 @@
       "key": null,
       "timeSignature": null
     }
-  ]
+  ],
+  "audioFeaturesSource": "acousticbrainz",
+  "abCoverage": 0.125
 }
