@@ -19,18 +19,6 @@ function norm(v: number, min: number, max: number) {
 function barW(v: number, min: number, max: number) {
   return (norm(v, min, max) * 100).toFixed(1);
 }
-function pctRank(val: number, arr: number[]) {
-  return arr.filter(v => v <= val).length / arr.length;
-}
-function colorFromRank(r: number) {
-  if (r < 0.33) return '#C85A3A';
-  if (r < 0.66) return '#D4A847';
-  return '#5B8FA8';
-}
-
-const sortedMajors = [...index].map(p => p.majorPercentage).sort((a,b) => a-b);
-const sortedDance  = [...index].map(p => p.avgDanceability).sort((a,b) => a-b);
-const sortedPop    = [...index].map(p => p.avgPopularity).sort((a,b) => a-b);
 
 // ── Chart points (4 lines) ────────────────────────────────────────────────────
 const chartPoints = index.map((p, i) => {
@@ -129,13 +117,13 @@ const chartData = index.map(p => ({
 const chartXs = chartPoints.map(p => p.x);
 ---
 
-<Layout title="playlist time machine" description="Monthly Spotify playlists since December 2016 — a personal archive of music, mood, and place." ogImage="https://zoereece.dev/og-playlist.jpg">
+<Layout title="Playlist Time Machine" description="Monthly Spotify playlists since December 2016 - a personal archive of music, mood, and place." ogImage="https://zoereece.dev/og-playlist.jpg">
   <main class="playlist-page">
     <div class="page-wrap">
 
       <!-- ── Intro ──────────────────────────────────────────────────────── -->
       <header class="page-intro">
-        <h1>playlist time machine</h1>
+        <h1>Playlist Time Machine</h1>
         <p class="page-intro-sub">i've made a playlist every month since december 2016. almost 10 years of listening data!</p>
       </header>
 
@@ -321,9 +309,6 @@ const chartXs = chartPoints.map(p => p.x);
           </div>
 
           {[...index].reverse().map(p => {
-            const majorColor = colorFromRank(pctRank(p.majorPercentage, sortedMajors));
-            const danceColor = colorFromRank(pctRank(p.avgDanceability, sortedDance));
-            const popColor   = colorFromRank(pctRank(p.avgPopularity, sortedPop));
             const visibleGenres = p.topGenres.filter((g: string) => g !== 'other').slice(0, 3);
             return (
               <article class="chapter" id={`chapter-${p.slug}`}
@@ -368,21 +353,21 @@ const chartXs = chartPoints.map(p => p.x);
                     <div class="bar-row">
                       <span class="bar-label">mood</span>
                       <div class="bar-track">
-                        <div class="bar-fill" style={`width:${(p.majorPercentage*100).toFixed(1)}%;background:${majorColor}`} />
+                        <div class="bar-fill" style={`width:${(p.majorPercentage*100).toFixed(1)}%;background:#5B8FA8`} />
                       </div>
                       <span class="bar-value">{Math.round(p.majorPercentage*100)}% major</span>
                     </div>
                     <div class="bar-row">
                       <span class="bar-label">danceability</span>
                       <div class="bar-track">
-                        <div class="bar-fill" style={`width:${barW(p.avgDanceability,DANCE_MIN,DANCE_MAX)}%;background:${danceColor}`} />
+                        <div class="bar-fill" style={`width:${barW(p.avgDanceability,DANCE_MIN,DANCE_MAX)}%;background:#D4A847`} />
                       </div>
                       <span class="bar-value">{Math.round(p.avgDanceability * 100)}</span>
                     </div>
                     <div class="bar-row">
                       <span class="bar-label">popularity</span>
                       <div class="bar-track">
-                        <div class="bar-fill" style={`width:${barW(p.avgPopularity,POP_MIN,POP_MAX)}%;background:${popColor}`} />
+                        <div class="bar-fill" style={`width:${barW(p.avgPopularity,POP_MIN,POP_MAX)}%;background:#5A9E7A`} />
                       </div>
                       <span class="bar-value">{p.avgPopularity}/100</span>
                     </div>
@@ -776,7 +761,7 @@ const chartXs = chartPoints.map(p => p.x);
     btn.addEventListener('click', () => {
       const line = document.getElementById(`line-${btn.dataset.line}`);
       const on   = btn.classList.toggle('active');
-      if (line) line.style.display = on ? '' : 'none';
+      if (line) line.style.display = on ? 'inline' : 'none';
     });
   });
 

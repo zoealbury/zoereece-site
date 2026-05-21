@@ -21,11 +21,46 @@ Personal site built with Astro, deployed on Vercel.
 
 ### Monthly Playlist Time Machine (/projects/playlist)
 A scrollable visual archive of my Spotify monthly playlists since December 2016.
-Every month is a "chapter" — shows mood, energy, genre drift, BPM, danceability,
+Every month is a "chapter" - shows mood, energy, genre drift, BPM, danceability,
 valence. Feels autobiographical, not like a stats dashboard.
 Data is pre-fetched from the Spotify API into static JSON at build time.
 Fetch script: scripts/fetch-spotify.js
 Data lives in: src/data/playlists/
+
+#### Updating playlist data
+
+The playlist data is static JSON committed to the repo. It does not auto-refresh.
+Run these scripts manually whenever you need to update, then commit and push.
+
+**When you add a new monthly playlist to Spotify:**
+```bash
+npm run refresh-spotify
+npm run copy-playlists
+git add src/data/ public/data/playlists/
+git commit -m "Add [month year] playlist"
+git push
+```
+`refresh-spotify` automatically finds the highest YYYY-MM slug (your newest playlist).
+
+**When you change the cover or description of an older playlist:**
+```bash
+npm run refresh-spotify -- --slug 2026-03
+npm run copy-playlists
+git add src/data/ public/data/playlists/
+git commit -m "Refresh [month year] playlist data"
+git push
+```
+Replace `2026-03` with the YYYY-MM of whichever month you updated.
+
+**To do a full re-fetch of all 114 months** (e.g. after changes to the scripts):
+```bash
+npm run fetch-spotify
+npm run copy-playlists
+git add src/data/ public/data/playlists/
+git commit -m "Re-fetch all playlist data"
+git push
+```
+Note: the full fetch takes ~15 minutes.
 
 ### Neighborhood Change Explorer (/projects/neighborhoods)
 A map-first storytelling tool showing how San Francisco neighborhoods have changed 

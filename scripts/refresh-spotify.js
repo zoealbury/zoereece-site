@@ -48,21 +48,34 @@ async function main() {
     return
   }
 
-  // Latest = highest slug (YYYY-MM sorts lexicographically)
-  const latest = monthly.sort((a, b) => b.slug.localeCompare(a.slug))[0]
-  log(`Latest playlist: ${latest.slug} — "${latest.name}"`)
+  // Support --slug YYYY-MM to target a specific month
+  const slugArgIdx = process.argv.indexOf('--slug')
+  const slugArg = slugArgIdx !== -1 ? process.argv[slugArgIdx + 1] : null
+
+  let target
+  if (slugArg) {
+    target = monthly.find(p => p.slug === slugArg)
+    if (!target) {
+      console.error(`[spotify] No playlist found with slug "${slugArg}". Available: ${monthly.map(p => p.slug).join(', ')}`)
+      process.exit(1)
+    }
+    log(`Targeting specific playlist: ${target.slug} - "${target.name}"`)
+  } else {
+    target = monthly.sort((a, b) => b.slug.localeCompare(a.slug))[0]
+    log(`Latest playlist: ${target.slug} - "${target.name}"`)
+  }
 
   await ensureDir(DATA_DIR)
   await ensureDir(path.join(DATA_DIR, 'playlists'))
 
-  const playlist = await processPlaylist(token, latest)
+  const playlist = await processPlaylist(token, target)
   if (!playlist) {
-    warn(`Could not process ${latest.slug} — make it public on Spotify and try again.`)
+    warn(`Could not process ${target.slug} - make it public on Spotify and try again.`)
     process.exit(1)
   }
 
   await writePlaylistFile(DATA_DIR, playlist)
-  log(`Written src/data/playlists/${latest.slug}.json`)
+  log(`Written src/data/playlists/${target.slug}.json`)
 
   const existingIndex = await readPlaylistsIndex(DATA_DIR)
   const updatedIndex = upsertIndexEntry(existingIndex, buildIndexEntry(playlist))
