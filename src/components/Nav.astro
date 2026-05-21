@@ -1,60 +1,273 @@
 ---
-const links = [
-  { href: '/about', label: 'about' },
-  { href: '/projects', label: 'projects' },
-];
 const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
 ---
+
 <header class="nav">
-  <a class="nav-brand" href="/" aria-current={path === '/' ? 'page' : undefined}>Zoe Reece</a>
-  <nav>
-    <ul class="nav-links">
-      {links.map(({ href, label }) => (
-        <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>
-      ))}
+  <a class="nav-brand" href="/" aria-current={isActive('/') ? 'page' : undefined}>zoe reece</a>
+
+  <button class="hamburger" aria-label="open menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <nav class="nav-menu" aria-label="site navigation">
+    <ul class="nav-list">
+      <li>
+        <a href="/" aria-current={isActive('/') ? 'page' : undefined}>home</a>
+      </li>
+      <li>
+        <a href="/about" aria-current={isActive('/about') ? 'page' : undefined}>about</a>
+      </li>
+
+      <li class="has-dropdown">
+        <a href="/projects"
+           aria-current={isActive('/projects') ? 'page' : undefined}
+           class="dropdown-trigger">
+          projects <span class="caret" aria-hidden="true">▾</span>
+        </a>
+        <ul class="dropdown-menu">
+          <li><a href="/projects/playlist">playlist time machine</a></li>
+          <li><a href="/projects/neighborhoods">neighborhood change explorer</a></li>
+          <li class="dropdown-divider"></li>
+          <li><a href="/projects" class="dropdown-all">all projects →</a></li>
+        </ul>
+      </li>
+
+      <li>
+        <a href="/contact" aria-current={isActive('/contact') ? 'page' : undefined}>contact</a>
+      </li>
     </ul>
   </nav>
 </header>
 
 <style>
+  /* ── Shell ──────────────────────────────────────────────────────────────── */
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 1.25rem 2rem;
     border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+    position: relative;
   }
 
+  /* ── Wordmark ───────────────────────────────────────────────────────────── */
   .nav-brand {
     font-family: var(--font-heading);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     font-weight: 600;
     color: var(--color-ink);
     text-decoration: none;
     letter-spacing: -0.01em;
+    flex-shrink: 0;
   }
+  .nav-brand:hover { color: var(--color-red); }
 
-  .nav-brand:hover {
-    color: var(--color-red);
-  }
+  /* ── Nav list ───────────────────────────────────────────────────────────── */
+  .nav-menu { display: flex; }
 
-  .nav-links {
+  .nav-list {
     list-style: none;
     display: flex;
-    gap: 2rem;
+    align-items: center;
+    gap: 1.75rem;
     margin: 0;
     padding: 0;
   }
 
-  .nav-links a {
+  .nav-list a {
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-ink);
     text-decoration: none;
     letter-spacing: 0.01em;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid transparent;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .nav-list a:hover { color: var(--color-red); }
+  .nav-list [aria-current="page"] {
+    border-bottom-color: var(--color-red);
+    color: var(--color-ink);
   }
 
-  .nav-links a:hover {
-    color: var(--color-red);
+  /* ── Projects dropdown ──────────────────────────────────────────────────── */
+  .has-dropdown { position: relative; }
+
+
+  .caret {
+    font-size: 0.6rem;
+    display: inline-block;
+    transition: transform 0.15s;
+    line-height: 1;
+    margin-top: 1px;
+  }
+
+  .has-dropdown:hover .caret,
+  .has-dropdown:focus-within .caret { transform: rotate(180deg); }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    right: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+    background: var(--color-paper);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+    border-radius: 3px;
+    box-shadow: 0 4px 16px rgba(30,22,18,0.10);
+    min-width: 200px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: opacity 0.15s, transform 0.15s;
+    z-index: 100;
+  }
+
+  .has-dropdown:hover .dropdown-menu,
+  .has-dropdown:focus-within .dropdown-menu {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .dropdown-menu li a {
+    display: block;
+    padding: 0.45rem 1.1rem;
+    font-size: 0.825rem;
+    border-bottom: none;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+  .dropdown-menu li a:hover { color: var(--color-red); background: rgba(30,22,18,0.04); }
+
+  .dropdown-divider {
+    height: 1px;
+    background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    margin: 0.35rem 0;
+  }
+
+  .dropdown-all {
+    color: var(--color-muted) !important;
+    font-style: italic;
+  }
+  .dropdown-all:hover { color: var(--color-red) !important; }
+
+  /* ── Hamburger (hidden on desktop) ─────────────────────────────────────── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .hamburger span {
+    display: block;
+    height: 1.5px;
+    background: var(--color-ink);
+    border-radius: 1px;
+    transform-origin: center;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  /* Hamburger → X when open */
+  .nav-open .hamburger span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .nav-open .hamburger span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-open .hamburger span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+  /* ── Mobile ─────────────────────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .hamburger { display: flex; }
+
+    .nav-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--color-paper);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+      box-shadow: 0 4px 12px rgba(30,22,18,0.08);
+      z-index: 99;
+    }
+
+    .nav-open .nav-menu { display: flex; }
+
+    .nav-list {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      width: 100%;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .nav-list > li { width: 100%; }
+
+    .nav-list > li > a,
+    .nav-list > li > .dropdown-trigger {
+      display: block;
+      padding: 0.65rem 2rem;
+      font-size: 0.9rem;
+      border-bottom: none;
+    }
+
+    /* Projects sub-items inline (no nested dropdown on mobile) */
+    .has-dropdown { position: static; }
+    .dropdown-menu {
+      position: static;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      box-shadow: none;
+      border: none;
+      border-radius: 0;
+      padding: 0 0 0.25rem;
+      background: transparent;
+      min-width: unset;
+      transition: none;
+    }
+
+    .dropdown-menu li a {
+      padding: 0.45rem 2rem 0.45rem 3rem;
+      font-size: 0.825rem;
+      color: var(--color-muted);
+    }
+    .dropdown-menu li a:hover { background: transparent; }
+
+    .dropdown-divider { display: none; }
+    .dropdown-all { display: none; }
+
+    .caret { display: none; }
+
+    [aria-current="page"] {
+      border-bottom: none;
+      color: var(--color-red) !important;
+    }
   }
 </style>
+
+<script is:inline>
+  const btn = document.querySelector('.hamburger');
+  const nav = document.querySelector('.nav');
+
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('nav-open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', e => {
+    if (!nav.contains(e.target)) {
+      nav.classList.remove('nav-open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+</script>
