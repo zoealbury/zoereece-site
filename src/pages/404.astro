@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout
+  title="404 - Zoe Reece"
+  description="page not found."
+>
+  <main class="main">
+    <section class="hero">
+      <h1>this page doesn't exist (yet).</h1>
+      <p class="sub">you took a wrong turn somewhere, or i deleted something.</p>
+      <p class="home-link"><a href="/">→ go home</a></p>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .hero {
+    padding: 5rem 0 4rem;
+    max-width: 44rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.75rem);
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+    color: var(--color-ink);
+  }
+
+  .sub {
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    margin: 0 0 2rem;
+  }
+
+  .home-link a {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--color-red);
+    text-decoration: none;
+  }
+
+  .home-link a:hover {
+    color: var(--color-ink);
+  }
+</style>
