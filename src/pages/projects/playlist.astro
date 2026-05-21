@@ -141,7 +141,7 @@ const chartXs = chartPoints.map(p => p.x);
             <button class="chart-toggle active" data-line="danceability"
                     style="color:#D4A847;border-color:#D4A847">danceability</button>
             <button class="chart-toggle active" data-line="popularity"
-                    style="color:#5A9E7A;border-color:#5A9E7A">popularity</button>
+                    style="color:var(--color-green);border-color:var(--color-green)">popularity</button>
           </div>
         </div>
 
@@ -195,7 +195,7 @@ const chartXs = chartPoints.map(p => p.x);
             <div class="arc-legend-item"><span class="legend-dot" style="background:#C85A3A"></span>tempo (speed in BPM)</div>
             <div class="arc-legend-item"><span class="legend-dot" style="background:#5B8FA8"></span>mood (% tracks in a major/upbeat key)</div>
             <div class="arc-legend-item"><span class="legend-dot" style="background:#D4A847"></span>danceability</div>
-            <div class="arc-legend-item"><span class="legend-dot" style="background:#5A9E7A"></span>popularity (how mainstream)</div>
+            <div class="arc-legend-item"><span class="legend-dot" style="background:var(--color-green)"></span>popularity (how mainstream)</div>
           </div>
           <div class="arc-note">lines shown relative to each other (not absolute) · fading lines = months where audio data is sparse</div>
         </div>
@@ -369,7 +369,7 @@ const chartXs = chartPoints.map(p => p.x);
                     <div class="bar-row">
                       <span class="bar-label">popularity</span>
                       <div class="bar-track">
-                        <div class="bar-fill" style={`width:${barW(p.avgPopularity,POP_MIN,POP_MAX)}%;background:#5A9E7A`} />
+                        <div class="bar-fill" style={`width:${barW(p.avgPopularity,POP_MIN,POP_MAX)}%;background:var(--color-green)`} />
                       </div>
                       <span class="bar-value">{p.avgPopularity}/100</span>
                     </div>
@@ -398,7 +398,7 @@ const chartXs = chartPoints.map(p => p.x);
   </main>
 </Layout>
 
-<style is:global>
+<style>
   .playlist-page { font-family: var(--font-body); }
 
   .page-wrap {
@@ -712,7 +712,11 @@ const chartXs = chartPoints.map(p => p.x);
   }
 </style>
 
-<script is:inline define:vars={{ chartData, chartXs, YEARS, genreData, GENRE_LIST_JS: [...GENRE_LIST], G_DATA_W, MATRIX_H, ROW_H, ROW_GAP, BUMP_H, RANK_Y }}>
+<script is:inline define:vars={{ chartData, chartXs, YEARS, genreData, GENRE_LIST_JS: [...GENRE_LIST], VB_W, G_DATA_W, MATRIX_H, ROW_H, ROW_GAP, BUMP_H, RANK_Y }}>
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
 
   // ── Arc chart hover ───────────────────────────────────────────────────────
   const arcSvg   = document.getElementById('arcSvg');
@@ -722,7 +726,7 @@ const chartXs = chartPoints.map(p => p.x);
 
   hoverEl.addEventListener('mousemove', e => {
     const rect  = arcSvg.getBoundingClientRect();
-    const svgX  = (e.clientX - rect.left) / rect.width * 640;
+    const svgX  = (e.clientX - rect.left) / rect.width * VB_W;
 
     let closest = 0, minDist = Infinity;
     chartXs.forEach((x, i) => {
@@ -872,10 +876,10 @@ const chartXs = chartPoints.map(p => p.x);
         list.innerHTML = tracks.map(t =>
           `<div class="track">
             <div class="track-left">
-              <span class="track-name">${t.name}</span>
-              <span class="track-artist">${t.artists.join(', ')}</span>
+              <span class="track-name">${esc(t.name)}</span>
+              <span class="track-artist">${esc(t.artists.join(', '))}</span>
             </div>
-            ${t.decade ? `<span class="track-badge">${t.decade}</span>` : ''}
+            ${t.decade ? `<span class="track-badge">${esc(t.decade)}</span>` : ''}
           </div>`
         ).join('');
         list.dataset.loaded = 'true';

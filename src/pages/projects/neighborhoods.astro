@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import StitchDivider from '../../components/StitchDivider.astro';
 import 'maplibre-gl/dist/maplibre-gl.css';
 ---
 
@@ -18,11 +19,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
       </p>
     </header>
 
-    <svg class="stitch-divider" viewBox="0 0 1200 20" preserveAspectRatio="none"
-         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M 0 10 Q 300 5 600 10 Q 900 15 1200 10"
-            stroke-width="2" stroke-dasharray="9 5" stroke-linecap="round" fill="none" />
-    </svg>
+    <StitchDivider color="var(--color-blue)" />
 
     <div class="controls">
       <div class="year-control">
@@ -268,12 +265,16 @@ function bindControls() {
     const cfg = METRIC_CONFIG[currentMetric];
     const displayName = (props.neighborhood as string | null) ?? (props.name as string | null) ?? geoid;
 
-    tooltip.style.display = 'block';
-    tooltip.style.left = (e.point.x + 14) + 'px';
-    tooltip.style.top = (e.point.y - 10) + 'px';
     tooltipName.textContent    = displayName;
     tooltipMetric.textContent  = cfg.label;
     tooltipValue.textContent   = val !== null ? formatValue(val, cfg.fmt) : 'No data';
+
+    const mapWidth = map.getCanvas().offsetWidth;
+    const flipRight = e.point.x > mapWidth * 0.72;
+    tooltip.style.display = 'block';
+    tooltip.style.left  = flipRight ? 'auto' : (e.point.x + 14) + 'px';
+    tooltip.style.right = flipRight ? (mapWidth - e.point.x + 14) + 'px' : 'auto';
+    tooltip.style.top   = (e.point.y - 10) + 'px';
     map.getCanvas().style.cursor = 'crosshair';
   });
 
@@ -364,12 +365,8 @@ init();
 
   /* ── Stitch divider ── */
   .stitch-divider {
-    width: 100%;
-    height: 20px;
-    display: block;
     margin: 0.5rem 0 1.5rem;
   }
-  .stitch-divider path { stroke: var(--color-blue); }
 
   /* ── Controls ── */
   .controls {
@@ -559,15 +556,6 @@ init();
     color: var(--color-ink);
     min-width: 180px;
     backdrop-filter: blur(4px);
-  }
-
-  .legend-label {
-    font-weight: 500;
-    margin-bottom: 0.45rem;
-    color: var(--color-muted);
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   /* legend children are injected via innerHTML so need :global() to escape Astro's CSS scoping */

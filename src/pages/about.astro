@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import StitchDivider from '../components/StitchDivider.astro';
 ---
 <Layout title="About">
   <main class="main">
@@ -16,11 +17,7 @@ import Layout from '../layouts/Layout.astro';
       </p>
     </section>
 
-    <svg class="stitch-divider" viewBox="0 0 1200 20" preserveAspectRatio="none"
-         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M 0 10 Q 300 5 600 10 Q 900 15 1200 10"
-            stroke-width="2" stroke-dasharray="9 5" stroke-linecap="round" fill="none" />
-    </svg>
+    <StitchDivider />
 
     <!-- ─── Who I Am ───────────────────────────────────── -->
     <section class="prose-section">
@@ -157,11 +154,7 @@ import Layout from '../layouts/Layout.astro';
       </ol>
     </section>
 
-    <svg class="stitch-divider" viewBox="0 0 1200 20" preserveAspectRatio="none"
-         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M 0 10 Q 300 5 600 10 Q 900 15 1200 10"
-            stroke-width="2" stroke-dasharray="9 5" stroke-linecap="round" fill="none" />
-    </svg>
+    <StitchDivider />
 
     <!-- ─── What I'm Making  ───────────────────────── -->
     <section class="prose-section">
@@ -239,6 +232,9 @@ import Layout from '../layouts/Layout.astro';
             .then(function(r) { return r.text(); })
             .then(function(data) {
               document.getElementById('letterboxd-embed-wrapper-tc').innerHTML = data;
+            })
+            .catch(function() {
+              document.getElementById('letterboxd-embed-wrapper-tc').textContent = '';
             });
         </script>
         <a class="shelf-more" href="https://letterboxd.com/zreece00/" target="_blank" rel="noopener">full list →</a>
@@ -309,14 +305,7 @@ import Layout from '../layouts/Layout.astro';
 
   /* ── Stitch divider ───────────────────────────────── */
   .stitch-divider {
-    width: 100%;
-    height: 20px;
-    display: block;
     margin: 0 0 2.5rem;
-  }
-
-  .stitch-divider path {
-    stroke: var(--color-red);
   }
 
   /* ── Prose sections ───────────────────────────────── */
@@ -405,7 +394,7 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .city-label {
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-heading);
     font-size: 14px;
     font-style: italic;
     fill: var(--color-ink);
@@ -472,7 +461,7 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .stop-name {
-    font-family: 'Lora', Georgia, serif;
+    font-family: var(--font-heading);
     font-size: 1.1rem;
     font-style: italic;
     color: var(--color-ink);
