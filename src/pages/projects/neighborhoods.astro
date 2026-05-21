@@ -54,9 +54,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
     <footer class="map-footer">
       <p>
-        Data: U.S. Census Bureau, American Community Survey 5-Year Estimates (2006–2010 through
+        data: U.S. Census Bureau, American Community Survey 5-Year Estimates (2006–2010 through
         2019–2023). Census tract boundaries from the 2020 TIGER/Line shapefiles.
-        Each year label reflects the final year of the 5-year rolling estimate.
+        each year label reflects the final year of the 5-year rolling estimate.
       </p>
     </footer>
 
@@ -75,18 +75,18 @@ const SCALES = {
 };
 
 const METRIC_CONFIG: Record<string, { label: string; desc: string; cat: string; fmt: string; scale: string }> = {
-  income:             { label: 'Median Household Income',  desc: 'Median annual household income.',                                                               cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
-  rent_burden:        { label: 'Rent Burden',              desc: 'Median share of income spent on gross rent. Above 30% is considered cost-burdened.',            cat: 'economic',     fmt: 'percent',  scale: 'red'  },
-  home_value:         { label: 'Median Home Value',        desc: 'Median self-reported home value for owner-occupied units.',                                      cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
-  homeownership:      { label: 'Homeownership Rate',       desc: 'Share of occupied housing units that are owner-occupied.',                                       cat: 'economic',     fmt: 'percent',  scale: 'blue' },
-  poverty:            { label: 'Poverty Rate',             desc: 'Share of residents with income below the federal poverty line.',                                 cat: 'economic',     fmt: 'percent',  scale: 'red'  },
-  pct_white:          { label: '% White',                  desc: 'Share of residents identifying as white alone (non-Hispanic).',                                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_asian:          { label: '% Asian',                  desc: 'Share of residents identifying as Asian alone.',                                                 cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_black:          { label: '% Black',                  desc: 'Share of residents identifying as Black or African American alone.',                             cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_hispanic:       { label: '% Hispanic / Latino',      desc: 'Share of residents identifying as Hispanic or Latino of any race.',                              cat: 'demographics', fmt: 'percent',  scale: 'warm' },
-  pct_bachelors_plus: { label: "% Bachelor's+",            desc: "Share of adults 25 and older with a bachelor's degree or higher.",                              cat: 'demographics', fmt: 'percent',  scale: 'blue' },
-  population:         { label: 'Total Population',         desc: 'Total number of residents.',                                                                    cat: 'housing',      fmt: 'count',    scale: 'blue' },
-  units:              { label: 'Housing Units',            desc: 'Total housing units, including both occupied and vacant.',                                       cat: 'housing',      fmt: 'count',    scale: 'blue' },
+  income:             { label: 'Median Household Income',  desc: 'median annual household income.',                                                               cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
+  rent_burden:        { label: 'Rent Burden',              desc: 'median share of income spent on gross rent. above 30% is considered cost-burdened.',            cat: 'economic',     fmt: 'percent',  scale: 'red'  },
+  home_value:         { label: 'Median Home Value',        desc: 'median self-reported home value for owner-occupied units.',                                      cat: 'economic',     fmt: 'dollars',  scale: 'blue' },
+  homeownership:      { label: 'Homeownership Rate',       desc: 'share of occupied housing units that are owner-occupied.',                                       cat: 'economic',     fmt: 'percent',  scale: 'blue' },
+  poverty:            { label: 'Poverty Rate',             desc: 'share of residents with income below the federal poverty line.',                                 cat: 'economic',     fmt: 'percent',  scale: 'red'  },
+  pct_white:          { label: '% White',                  desc: 'share of residents identifying as white alone (non-Hispanic).',                                  cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_asian:          { label: '% Asian',                  desc: 'share of residents identifying as Asian alone.',                                                 cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_black:          { label: '% Black',                  desc: 'share of residents identifying as Black or African American alone.',                             cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_hispanic:       { label: '% Hispanic / Latino',      desc: 'share of residents identifying as Hispanic or Latino of any race.',                              cat: 'demographics', fmt: 'percent',  scale: 'warm' },
+  pct_bachelors_plus: { label: "% Bachelor's+",            desc: "share of adults 25 and older with a bachelor's degree or higher.",                              cat: 'demographics', fmt: 'percent',  scale: 'blue' },
+  population:         { label: 'Total Population',         desc: 'total number of residents.',                                                                    cat: 'housing',      fmt: 'count',    scale: 'blue' },
+  units:              { label: 'Housing Units',            desc: 'total housing units, including both occupied and vacant.',                                       cat: 'housing',      fmt: 'count',    scale: 'blue' },
 };
 
 const YEARS = [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023];
