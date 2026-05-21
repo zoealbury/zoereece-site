@@ -399,6 +399,14 @@ const chartXs = chartPoints.map(p => p.x);
 
       </div>
     </div>
+
+    <button id="backToTop" class="back-to-top" aria-label="Back to top">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 13V3M3 8l5-5 5 5"
+              stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </main>
 </Layout>
 
@@ -714,6 +722,41 @@ const chartXs = chartPoints.map(p => p.x);
     .bar-label { width: 60px; }
     .bar-value { width: 40px; }
   }
+
+  /* ── Back to top ────────────────────────────────────────────────────────── */
+  .back-to-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-red);
+    color: var(--color-red);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    box-shadow: 2px 3px 0 rgba(200, 90, 58, 0.12);
+    z-index: 200;
+  }
+  .back-to-top.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .back-to-top:hover {
+    background: var(--color-red);
+    color: var(--color-paper);
+    transform: translateY(-2px);
+  }
+  .back-to-top:focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 3px;
+  }
 </style>
 
 <script is:inline define:vars={{ chartData, chartXs, YEARS, genreData, GENRE_LIST_JS: [...GENRE_LIST], VB_W, G_DATA_W, MATRIX_H, ROW_H, ROW_GAP, BUMP_H, RANK_Y }}>
@@ -895,5 +938,14 @@ const chartXs = chartPoints.map(p => p.x);
         btn.textContent = `show ${count} tracks`;
       }
     });
+  });
+
+  // ── Back to top ────────────────────────────────────────────────────────────
+  const backToTop = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    backToTop.classList.toggle('visible', window.scrollY > 800);
+  }, { passive: true });
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 </script>
