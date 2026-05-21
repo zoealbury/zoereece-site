@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
+import StitchDivider from '../components/StitchDivider.astro';
 ---
 <Layout title="Home">
   <main class="main">
@@ -10,7 +11,7 @@ import ProjectGrid from '../components/ProjectGrid.astro';
         <div class="hero-text">
           <h1>Hi, I'm Zoe.</h1>
           <p class="sub">
-            Work in Progress! Creating this website as a landing page for a couple of fun side projects I'm working on :D
+            solutions engineer in san francisco. building tools that make data <em>feel like something</em>: a decade of monthly playlists and SF census tract data, so far.
           </p>
         </div>
         <div class="avatar">
@@ -19,11 +20,7 @@ import ProjectGrid from '../components/ProjectGrid.astro';
       </div>
     </section>
 
-    <svg class="stitch-divider" viewBox="0 0 1200 20" preserveAspectRatio="none"
-         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M 0 10 Q 300 5 600 10 Q 900 15 1200 10"
-            stroke-width="2" stroke-dasharray="9 5" stroke-linecap="round" fill="none" />
-    </svg>
+    <StitchDivider />
 
     <section class="listening">
       <p class="listening-label">what i've been listening to lately</p>
@@ -103,14 +100,7 @@ import ProjectGrid from '../components/ProjectGrid.astro';
 
   /* Stitch divider */
   .stitch-divider {
-    width: 100%;
-    height: 20px;
-    display: block;
     margin: 0 0 2.5rem;
-  }
-
-  .stitch-divider path {
-    stroke: var(--color-red);
   }
 
   /* Listening */
