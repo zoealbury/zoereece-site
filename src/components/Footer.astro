@@ -1,0 +1,109 @@
+---
+import StitchDivider from './StitchDivider.astro';
+import { Github, Linkedin, Mail, Film, BookOpen } from 'lucide-astro';
+
+const year = new Date().getFullYear();
+
+const links = [
+  { href: 'https://github.com/zoealbury',                           label: 'GitHub',     Icon: Github   },
+  { href: 'https://www.linkedin.com/in/zoe-reece/',                 label: 'LinkedIn',   Icon: Linkedin },
+  { href: 'mailto:zalbury00@gmail.com',                             label: 'Email',      Icon: Mail     },
+  { href: 'https://letterboxd.com/zreece00/',                       label: 'Letterboxd', Icon: Film     },
+  { href: 'https://www.goodreads.com/user/show/30496409-zoe-reece', label: 'Goodreads',  Icon: BookOpen },
+];
+---
+
+<StitchDivider color="var(--color-muted)" />
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span>© {year} zoe reece</span>
+      <span>built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>, hosted on <a href="https://vercel.com" target="_blank" rel="noopener">Vercel</a></span>
+    </div>
+    <nav class="footer-icons" aria-label="social links">
+      {links.map(({ href, label, Icon }) => (
+        <a href={href}
+           aria-label={label}
+           target={href.startsWith('mailto') ? undefined : '_blank'}
+           rel={href.startsWith('mailto') ? undefined : 'noopener noreferrer'}>
+          <Icon size={18} />
+        </a>
+      ))}
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 2rem 2.5rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 0 0;
+    gap: 1.5rem;
+  }
+
+  .footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+    line-height: 1.5;
+  }
+
+  .footer-left a {
+    color: var(--color-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .footer-left a:hover { color: var(--color-ink); }
+
+  .footer-icons {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .footer-icons a {
+    color: var(--color-muted);
+    display: flex;
+    align-items: center;
+    transition: color 0.12s;
+    position: relative;
+  }
+  .footer-icons a:hover { color: var(--color-red); }
+
+  .footer-icons a::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-body);
+    font-size: 0.65rem;
+    white-space: nowrap;
+    padding: 3px 8px;
+    border-radius: 3px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .footer-icons a:hover::after { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .footer-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+  }
+</style>
