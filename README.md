@@ -76,9 +76,11 @@ The goal is a "story mode" experience — not a data portal. Feels autobiographi
 to SF, shareable, portfolio-worthy.
 
 ## Environment variables
-SPOTIFY_CLIENT_ID — ab35d25fc7884e979539a5216725f0bf
-SPOTIFY_CLIENT_SECRET — 05bbbbd65e41415c8196abbcd12f636e
-Never commit .env to git.
+Required in `.env` (never commit this file):
+- `SPOTIFY_CLIENT_ID` — from developer.spotify.com
+- `SPOTIFY_CLIENT_SECRET` — from developer.spotify.com
+- `SPOTIFY_USER_ID` — your Spotify username
+- `CENSUS_API_KEY` — from api.census.gov/data/key_signup.html
 
 ## Design system
 
