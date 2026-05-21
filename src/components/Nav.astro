@@ -97,6 +97,15 @@ const isActive = (href: string) =>
   /* ── Projects dropdown ──────────────────────────────────────────────────── */
   .has-dropdown { position: relative; }
 
+  .has-dropdown::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 0.75rem;
+  }
+
 
   .caret {
     font-size: 0.6rem;
