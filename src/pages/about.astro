@@ -94,7 +94,7 @@ import Layout from '../layouts/Layout.astro';
             <image href="/icons/atlanta.svg" x="19" y="288" width="52" height="52" />
             <circle cx="45" cy="278" r="6" class="city-dot" />
             <text x="45" y="348" class="city-label" text-anchor="middle">atlanta</text>
-            <text x="45" y="361" class="city-blurb" text-anchor="middle">(suburbs)</text>
+            <text x="45" y="361" class="city-blurb" text-anchor="middle">(burbs)</text>
           </g>
 
           <!-- ── Athens (after loop) — icon + label ABOVE ── -->
@@ -105,12 +105,12 @@ import Layout from '../layouts/Layout.astro';
             <text x="255" y="174" class="city-blurb" text-anchor="middle">go dawgs</text>
           </g>
 
-          <!-- ── Chicago (S-curve peak) — icon + label BELOW ── -->
+          <!-- ── Chicago (S-curve peak) — icon + label RIGHT ── -->
           <g class="city-stop" style="animation-delay: 2.0s">
-            <image href="/icons/chicago.svg" x="479" y="212" width="52" height="52" />
+            <image href="/icons/chicago.svg" x="516" y="205" width="52" height="52" />
             <circle cx="505" cy="202" r="6" class="city-dot" />
-            <text x="505" y="272" class="city-label" text-anchor="middle">chicago</text>
-            <text x="505" y="285" class="city-blurb" text-anchor="middle"></text>
+            <text x="514" y="272" class="city-label" text-anchor="start">chicago</text>
+            <text x="514" y="285" class="city-blurb" text-anchor="start"></text>
           </g>
 
           <!-- ── San Francisco (top-right end) — icon + label ABOVE-LEFT ── -->
@@ -130,7 +130,7 @@ import Layout from '../layouts/Layout.astro';
           <div class="stop-icon"><img src="/icons/atlanta.svg" alt="" /></div>
           <div class="stop-info">
             <span class="stop-name">atlanta</span>
-            <span class="stop-blurb">(suburbs)</span>
+            <span class="stop-blurb">(burbs)</span>
           </div>
         </li>
         <li class="journey-stop">
@@ -186,28 +186,47 @@ import Layout from '../layouts/Layout.astro';
 
       <!-- Books -->
       <div class="shelf-panel">
-        <p class="shelf-label">books i've loved</p>
-        <div id="gr_grid_widget_1778859185">
-          <div class="gr_grid_container">
-            <div class="gr_grid_book_container"><a title="Thirst" rel="nofollow" href="https://www.goodreads.com/book/show/42632.Thirst"><img alt="Thirst" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1386924855l/42632._SX50_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="A Severe Mercy" rel="nofollow" href="https://www.goodreads.com/book/show/56594.A_Severe_Mercy"><img alt="A Severe Mercy" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1440774555l/56594._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="Fight Club" rel="nofollow" href="https://www.goodreads.com/book/show/36236124-fight-club"><img alt="Fight Club" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1558216416l/36236124._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="Humility" rel="nofollow" href="https://www.goodreads.com/book/show/31393759-humility"><img alt="Humility" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1470767203l/31393759._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="The Poisonwood Bible" rel="nofollow" href="https://www.goodreads.com/book/show/7244.The_Poisonwood_Bible"><img alt="The Poisonwood Bible" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1644073807l/7244._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="The Ragamuffin Gospel" rel="nofollow" href="https://www.goodreads.com/book/show/173526.The_Ragamuffin_Gospel"><img alt="The Ragamuffin Gospel" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1266488592l/173526._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="The Hiding Place" rel="nofollow" href="https://www.goodreads.com/book/show/561909.The_Hiding_Place"><img alt="The Hiding Place" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1320418824l/561909._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="The Book Thief" rel="nofollow" href="https://www.goodreads.com/book/show/19063.The_Book_Thief"><img alt="The Book Thief" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1522157426l/19063._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="Fahrenheit 451" rel="nofollow" href="https://www.goodreads.com/book/show/13079982-fahrenheit-451"><img alt="Fahrenheit 451" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1383718290l/13079982._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="Life of Pi" rel="nofollow" href="https://www.goodreads.com/book/show/4214.Life_of_Pi"><img alt="Life of Pi" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1631251689l/4214._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="Mountains Beyond Mountains" rel="nofollow" href="https://www.goodreads.com/book/show/10235.Mountains_Beyond_Mountains"><img alt="Mountains Beyond Mountains" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1433156001l/10235._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="Narrative of the Life of Frederick Douglass" rel="nofollow" href="https://www.goodreads.com/book/show/36529.Narrative_of_the_Life_of_Frederick_Douglass"><img alt="Narrative of Frederick Douglass" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388234247l/36529._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="Great with Child" rel="nofollow" href="https://www.goodreads.com/book/show/586512.Great_with_Child"><img alt="Great with Child" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388255327l/586512._SX50_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="The Last Battle" rel="nofollow" href="https://www.goodreads.com/book/show/84369.The_Last_Battle"><img alt="The Last Battle" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1308814830l/84369._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="The Silver Chair" rel="nofollow" href="https://www.goodreads.com/book/show/65641.The_Silver_Chair"><img alt="The Silver Chair" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1661032839l/65641._SY75_.jpg" /></a></div>
-            <div class="gr_grid_book_container"><a title="The Prince and the Pauper" rel="nofollow" href="https://www.goodreads.com/book/show/62446.The_Prince_and_the_Pauper"><img alt="The Prince and the Pauper" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1778227679l/62446._SY75_.jpg" /></a></div>
+        <p class="shelf-label">recently read</p>
+        <div id="gr_custom_widget_1779373549">
+          <div class="gr_custom_container_1779373549">
+            <div class="gr_custom_each_container_1779373549">
+              <div class="gr_custom_book_container_1779373549">
+                <a title="Murder on the Orient Express" rel="nofollow" href="https://www.goodreads.com/review/show/8399503139?utm_medium=api&utm_source=custom_widget"><img alt="Murder on the Orient Express" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1733926500l/853510._SY160_.jpg" /></a>
+              </div>
+              <div class="gr_custom_title_1779373549"><a rel="nofollow" href="https://www.goodreads.com/review/show/8399503139?utm_medium=api&utm_source=custom_widget">Murder on the Orient Express</a></div>
+              <div class="gr_custom_author_1779373549">by <a rel="nofollow" href="https://www.goodreads.com/author/show/123715.Agatha_Christie">Agatha Christie</a></div>
+            </div>
+            <div class="gr_custom_each_container_1779373549">
+              <div class="gr_custom_book_container_1779373549">
+                <a title="Praying Like Monks, Living Like Fools" rel="nofollow" href="https://www.goodreads.com/review/show/8115666958?utm_medium=api&utm_source=custom_widget"><img alt="Praying Like Monks, Living Like Fools" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1661865113l/60693285._SX98_.jpg" /></a>
+              </div>
+              <div class="gr_custom_title_1779373549"><a rel="nofollow" href="https://www.goodreads.com/review/show/8115666958?utm_medium=api&utm_source=custom_widget">Praying Like Monks, Living Like Fools</a></div>
+              <div class="gr_custom_author_1779373549">by <a rel="nofollow" href="https://www.goodreads.com/author/show/20451995.Tyler_Staton">Tyler Staton</a></div>
+            </div>
+            <div class="gr_custom_each_container_1779373549">
+              <div class="gr_custom_book_container_1779373549">
+                <a title="Slaughterhouse-Five" rel="nofollow" href="https://www.goodreads.com/review/show/7633262483?utm_medium=api&utm_source=custom_widget"><img alt="Slaughterhouse-Five" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1440319389l/4981._SX98_.jpg" /></a>
+              </div>
+              <div class="gr_custom_title_1779373549"><a rel="nofollow" href="https://www.goodreads.com/review/show/7633262483?utm_medium=api&utm_source=custom_widget">Slaughterhouse-Five</a></div>
+              <div class="gr_custom_author_1779373549">by <a rel="nofollow" href="https://www.goodreads.com/author/show/2778055.Kurt_Vonnegut_Jr_">Kurt Vonnegut Jr.</a></div>
+            </div>
+            <div class="gr_custom_each_container_1779373549">
+              <div class="gr_custom_book_container_1779373549">
+                <a title="A Streetcar Named Desire" rel="nofollow" href="https://www.goodreads.com/review/show/7627550400?utm_medium=api&utm_source=custom_widget"><img alt="A Streetcar Named Desire" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1389153133l/12220._SX98_.jpg" /></a>
+              </div>
+              <div class="gr_custom_title_1779373549"><a rel="nofollow" href="https://www.goodreads.com/review/show/7627550400?utm_medium=api&utm_source=custom_widget">A Streetcar Named Desire</a></div>
+              <div class="gr_custom_author_1779373549">by <a rel="nofollow" href="https://www.goodreads.com/author/show/7751.Tennessee_Williams">Tennessee Williams</a></div>
+            </div>
+            <div class="gr_custom_each_container_1779373549">
+              <div class="gr_custom_book_container_1779373549">
+                <a title="Great with Child" rel="nofollow" href="https://www.goodreads.com/review/show/7588280337?utm_medium=api&utm_source=custom_widget"><img alt="Great with Child" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388255327l/586512._SX98_.jpg" /></a>
+              </div>
+              <div class="gr_custom_title_1779373549"><a rel="nofollow" href="https://www.goodreads.com/review/show/7588280337?utm_medium=api&utm_source=custom_widget">Great with Child</a></div>
+              <div class="gr_custom_author_1779373549">by <a rel="nofollow" href="https://www.goodreads.com/author/show/12964.Beth_Ann_Fennelly">Beth Ann Fennelly</a></div>
+            </div>
           </div>
         </div>
-        <script is:inline src="https://www.goodreads.com/review/grid_widget/30496409.Zoe's%20bookshelf:%20read?cover_size=small&hide_link=true&hide_title=true&num_books=16&order=d&shelf=read&sort=rating&widget_id=1778859185" type="text/javascript" charset="utf-8"></script>
+        <script is:inline src="https://www.goodreads.com/review/custom_widget/30496409.Recently%20Read?cover_position=left&cover_size=medium&num_books=5&order=d&shelf=read&show_author=1&show_cover=1&show_rating=1&show_review=1&show_tags=1&show_title=1&sort=date_added&widget_id=1779373549&widget_width=medium" type="text/javascript" charset="utf-8"></script>
         <a class="shelf-more" href="https://www.goodreads.com/user/show/30496409-zoe-reece" target="_blank" rel="noopener">full shelf →</a>
       </div>
 
@@ -499,32 +518,60 @@ import Layout from '../layouts/Layout.astro';
     color: var(--color-ink);
   }
 
-  /* Goodreads grid — :global() required because the widget injects unscoped HTML */
-  :global(#gr_grid_widget_1778859185 h2),
-  :global(#gr_grid_widget_1778859185 .gr_grid_branding),
-  :global(#gr_grid_widget_1778859185 br) {
+  /* Goodreads custom widget — :global() required; widget injects unscoped HTML */
+  :global(#gr_custom_widget_1779373549 .gr_custom_container_1779373549) {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    color: var(--color-ink) !important;
+  }
+  :global(#gr_custom_widget_1779373549 .gr_custom_header_1779373549),
+  :global(#gr_custom_widget_1779373549 center),
+  :global(#gr_custom_widget_1779373549 .gr_custom_tags_1779373549),
+  :global(#gr_custom_widget_1779373549 noscript) {
     display: none !important;
   }
-
-  :global(.gr_grid_container) {
-    display: grid !important;
-    grid-template-columns: repeat(4, 52px);
-    gap: 5px;
+  :global(#gr_custom_widget_1779373549 .gr_custom_each_container_1779373549) {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent) !important;
+    padding-bottom: 0.75rem !important;
+    margin-bottom: 0.75rem !important;
+    overflow: auto !important;
   }
-
-  :global(.gr_grid_book_container) {
-    float: none !important;
-    width: 52px !important;
-    height: 78px !important;
-    overflow: hidden;
-    border-radius: 2px;
+  :global(#gr_custom_widget_1779373549 .gr_custom_book_container_1779373549) {
+    float: left !important;
+    width: 60px !important;
+    height: 90px !important;
+    margin-right: 0.75rem !important;
+    overflow: hidden !important;
   }
-
-  :global(.gr_grid_book_container img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  :global(#gr_custom_widget_1779373549 .gr_custom_book_container_1779373549 img) {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+  :global(#gr_custom_widget_1779373549 .gr_custom_title_1779373549 a) {
+    color: var(--color-ink) !important;
+    font-family: var(--font-body) !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+  }
+  :global(#gr_custom_widget_1779373549 .gr_custom_title_1779373549 a:hover) {
+    color: var(--color-red) !important;
+  }
+  :global(#gr_custom_widget_1779373549 .gr_custom_author_1779373549) {
+    font-size: 0.75rem !important;
+    color: var(--color-muted) !important;
+    font-family: var(--font-body) !important;
+  }
+  :global(#gr_custom_widget_1779373549 .gr_custom_rating_1779373549) {
+    float: right !important;
+  }
+  :global(#gr_custom_widget_1779373549 .gr_custom_rating_1779373549 img) {
+    width: 12px !important;
+    height: 12px !important;
   }
 
   /* Letterboxd loading state */
