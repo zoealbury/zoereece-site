@@ -118,6 +118,36 @@ Specific rules:
   slight rotation, box shadow
   - never use the em dash '—' 
 
+### Capitalization
+
+Two-tier system — personal content lowercase, project/data content Title Case.
+
+**Lowercase** (personal content, body copy, small UI labels):
+- Nav links, homepage h1 and hero copy, about page, /projects index page
+- Card tags ("music x data", "maps x census"), card CTAs ("explore")
+- Body copy and descriptions everywhere
+- Small UI annotations: chart labels, sidebar labels, toggle buttons, arc notes
+- METRIC_CONFIG `desc` strings (body copy below metric pills)
+- Footer attribution text
+
+**Title Case** (project titles and named data labels):
+- Project page h1s ("Playlist Time Machine", "Neighborhood Change Explorer")
+- Project card h3 titles
+- Neighborhood tab buttons ("Economic", "Demographics", "Housing")
+- METRIC_CONFIG `label` strings (pill buttons and tooltip labels)
+
+**Always capitalized regardless of tier:**
+- Proper nouns: place names, racial/ethnic identifiers (Black, Hispanic, Asian)
+- Brand names: Spotify, Garmin, Mapbox, A24, etc.
+- Acronyms: SF, SQL, BPM, TIGER, U.S. Census Bureau
+- Month names: January, February, etc.
+
+**Never use the em dash (—).** Use a colon, hyphen, or rewrite the sentence.
+
+**Browser tab titles** (Layout.astro `title` prop): pass the full desired string.
+Each page owns its complete title — Layout no longer appends "- Zoe Reece" automatically.
+Format convention: "Playlist Time Machine - Zoe Reece", or just "Zoe Reece" for homepage.
+
 ### Texture
 Background has a linen/paper texture overlay via public/texture*.png.
 Applied in global.css using background-image + background-blend-mode: multiply.
