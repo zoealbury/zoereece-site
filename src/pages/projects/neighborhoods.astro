@@ -5,7 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 <Layout
   title="Neighborhood Change Explorer"
-  description="Watch San Francisco neighborhoods transform between 2010 and 2023 — income, rent, demographics, and more, Census tract by Census tract."
+  description="Watch San Francisco neighborhoods transform between 2010 and 2023 - income, rent, demographics, and more, Census tract by Census tract."
   ogImage="https://zoereece.dev/og-neighborhoods.jpg"
 >
   <main class="neighborhoods">
@@ -481,41 +481,55 @@ init();
     color: var(--color-ink);
   }
 
-  .cat-tab.active {
+  .cat-tab[data-category="economic"].active {
+    background: var(--color-blue);
+    color: var(--color-paper);
     border-color: var(--color-blue);
-    color: var(--color-blue);
-    background: rgba(91,143,168,0.08);
+  }
+
+  .cat-tab[data-category="demographics"].active {
+    background: var(--color-red);
+    color: var(--color-paper);
+    border-color: var(--color-red);
+  }
+
+  .cat-tab[data-category="housing"].active {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+    border-color: var(--color-yellow);
   }
 
   .metric-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.1rem 0;
+    gap: 0.35rem 0.4rem;
   }
 
-  .metric-pill {
+  /* metric-pill children are injected via innerHTML so need :global() to escape Astro's CSS scoping */
+  :global(.metric-pill) {
     font-family: var(--font-body);
-    font-size: 0.82rem;
-    background: none;
-    border: none;
-    padding: 0.15rem 0;
-    margin-right: 1rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 0.25rem 0.6rem;
+    border: 1.5px solid var(--color-muted);
+    border-radius: 2px;
+    background: transparent;
     color: var(--color-muted);
     cursor: pointer;
     text-decoration: none;
-    transition: color 0.12s;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
 
-  .metric-pill:hover {
+  :global(.metric-pill:hover) {
+    border-color: var(--color-ink);
     color: var(--color-ink);
   }
 
-  .metric-pill.active {
-    color: var(--color-blue);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1.5px;
-    text-decoration-color: var(--color-blue);
+  :global(.metric-pill.active) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+    text-decoration: none;
   }
 
   /* ── Map ── */
