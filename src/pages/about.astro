@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import StitchDivider from '../components/StitchDivider.astro';
+import { Image } from 'astro:assets';
+import peruPhoto from '../assets/photos/peru.jpg';
 ---
 <Layout
   title="About Zoe Reece"
@@ -12,7 +14,10 @@ import StitchDivider from '../components/StitchDivider.astro';
     <!-- ─── Intro + Photo ─────────────────────────────── -->
     <section class="intro">
       <div class="photo-pin">
-        <img src="/photos/peru.JPG" alt="Zoe in Peru" />
+        <Image src={peruPhoto} alt="Zoe in Peru"
+               width={440} height={587}
+               format="webp"
+               loading="eager" />
       </div>
       <p class="intro-text">
         hi! welcome to my website. i wanted to make a place where my creative

@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import StitchDivider from '../components/StitchDivider.astro';
+import { Image } from 'astro:assets';
+import heroPhoto from '../assets/photos/nature-headshot.jpg';
 ---
 <Layout
   title="Zoe Reece"
@@ -19,7 +21,10 @@ import StitchDivider from '../components/StitchDivider.astro';
           </p>
         </div>
         <div class="avatar">
-          <img src="/photos/nature%20headshot.JPG" alt="Zoe in the mountains" />
+          <Image src={heroPhoto} alt="Zoe in the mountains"
+                 width={240} height={240}
+                 format="webp"
+                 loading="eager" />
         </div>
       </div>
     </section>
