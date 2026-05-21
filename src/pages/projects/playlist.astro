@@ -119,7 +119,7 @@ const chartData = index.map(p => ({
 const chartXs = chartPoints.map(p => p.x);
 ---
 
-<Layout title="Playlist Time Machine" description="Monthly Spotify playlists since December 2016 - a personal archive of music, mood, and place." ogImage="https://zoereece.dev/og-playlist.jpg">
+<Layout title="Playlist Time Machine" description="Archive of my playlists since December 2016. Using Spotify data to visualize changes in my music tastes (energy, genres, moods, etc)." ogImage="https://zoereece.dev/og-playlist.jpg">
   <main class="playlist-page">
     <div class="page-wrap">
 
@@ -679,11 +679,6 @@ const chartXs = chartPoints.map(p => p.x);
     .arc-year-labels { display: none; }
     .arc-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
     .arc-legend { gap: 0.75rem; }
-    #line-brightness, #line-danceability, #line-popularity { display: none; }
-    .chart-toggle[data-line="brightness"],
-    .chart-toggle[data-line="danceability"],
-    .chart-toggle[data-line="popularity"] { opacity: 0.45; text-decoration: line-through; }
-
     .genre-section { padding: 1rem; }
     .genre-row-labels { display: none; }
     .genre-svg-wrap { width: 100%; }
@@ -854,15 +849,6 @@ const chartXs = chartPoints.map(p => p.x);
     });
   });
 
-  // ── Mobile: hide non-tempo lines by default ───────────────────────────────
-  if (window.innerWidth <= 640) {
-    ['brightness', 'danceability', 'popularity'].forEach(name => {
-      const btn  = document.querySelector(`.chart-toggle[data-line="${name}"]`);
-      const line = document.getElementById(`line-${name}`);
-      if (btn)  btn.classList.remove('active');
-      if (line) line.style.display = 'none';
-    });
-  }
 
   // ── Expand / collapse track lists ─────────────────────────────────────────
   document.querySelectorAll('.expand-btn').forEach(btn => {
