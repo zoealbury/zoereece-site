@@ -23,16 +23,13 @@ const isActive = (href: string) =>
       </li>
 
       <li class="has-dropdown">
-        <a href="/projects"
-           aria-current={isActive('/projects') ? 'page' : undefined}
-           class="dropdown-trigger">
+        <button class="dropdown-trigger"
+                aria-current={isActive('/projects') ? 'page' : undefined}>
           projects <span class="caret" aria-hidden="true">▾</span>
-        </a>
+        </button>
         <ul class="dropdown-menu">
           <li><a href="/projects/playlist">playlist time machine</a></li>
           <li><a href="/projects/neighborhoods">neighborhood change explorer</a></li>
-          <li class="dropdown-divider"></li>
-          <li><a href="/projects" class="dropdown-all">all projects →</a></li>
         </ul>
       </li>
 
@@ -97,6 +94,22 @@ const isActive = (href: string) =>
   /* ── Projects dropdown ──────────────────────────────────────────────────── */
   .has-dropdown { position: relative; }
 
+  .dropdown-trigger {
+    background: none;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    cursor: default;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--color-ink);
+    padding: 0 0 2px;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .dropdown-trigger:hover { color: var(--color-red); }
+  .dropdown-trigger[aria-current="page"] { border-bottom-color: var(--color-red); }
+
   .has-dropdown::after {
     content: '';
     position: absolute;
@@ -160,11 +173,6 @@ const isActive = (href: string) =>
     margin: 0.35rem 0;
   }
 
-  .dropdown-all {
-    color: var(--color-muted) !important;
-    font-style: italic;
-  }
-  .dropdown-all:hover { color: var(--color-red) !important; }
 
   /* ── Hamburger (hidden on desktop) ─────────────────────────────────────── */
   .hamburger {
