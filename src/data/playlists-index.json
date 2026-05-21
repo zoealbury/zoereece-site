@@ -3795,7 +3795,7 @@
   {
     "slug": "2026-03",
     "name": "march 2026",
-    "description": "",
+    "description": "chicago, il",
     "month": 3,
     "year": 2026,
     "trackCount": 26,
@@ -3803,12 +3803,12 @@
     "spotifyUrl": "https://open.spotify.com/playlist/2583KZXNJ64p2J0yHdd7h5",
     "avgEnergy": null,
     "avgValence": null,
-    "avgTempo": 143.0361,
-    "avgDanceability": 0.4213,
+    "avgTempo": null,
+    "avgDanceability": null,
     "avgAcousticness": null,
     "avgInstrumentalness": null,
     "avgLoudness": null,
-    "majorPercentage": 1,
+    "majorPercentage": null,
     "decadeBreakdown": {
       "2020s": 0.8462,
       "2000s": 0.0385,
@@ -3822,28 +3822,26 @@
       "rock",
       "pop"
     ],
-    "avgPopularity": 60,
-    "uniqueArtistCount": 20,
-    "audioFeaturesSource": "acousticbrainz",
-    "abCoverage": 0.1923
+    "avgPopularity": 59,
+    "uniqueArtistCount": 20
   },
   {
     "slug": "2026-04",
     "name": "april 2026",
-    "description": "",
+    "description": " chicago, il",
     "month": 4,
     "year": 2026,
     "trackCount": 23,
-    "imageUrl": "https://mosaic.scdn.co/640/ab67616d00001e022d38f415aab015135c802947ab67616d00001e0297f7681bcf90b3d73e427be6ab67616d00001e02d49d11965c4f3d6f656d80faab67616d00001e02ecfcbe92ae9e4b6f7489caac",
+    "imageUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84015d53ca584c50f783297bbc",
     "spotifyUrl": "https://open.spotify.com/playlist/2Upqqvu1Ju2rlNjJIDWica",
     "avgEnergy": null,
     "avgValence": null,
-    "avgTempo": 124.7612,
-    "avgDanceability": 0.4554,
+    "avgTempo": null,
+    "avgDanceability": null,
     "avgAcousticness": null,
     "avgInstrumentalness": null,
     "avgLoudness": null,
-    "majorPercentage": 0.8571,
+    "majorPercentage": null,
     "decadeBreakdown": {
       "2020s": 0.7391,
       "1980s": 0.1304,
@@ -3856,41 +3854,37 @@
       "electronic"
     ],
     "avgPopularity": 56,
-    "uniqueArtistCount": 23,
-    "audioFeaturesSource": "acousticbrainz",
-    "abCoverage": 0.3043
+    "uniqueArtistCount": 23
   },
   {
     "slug": "2026-05",
     "name": "may 2026",
-    "description": "",
+    "description": "san francisco, CA",
     "month": 5,
     "year": 2026,
-    "trackCount": 7,
-    "imageUrl": "https://mosaic.scdn.co/640/ab67616d00001e0233ffa5c45ccea4103c917964ab67616d00001e02708bfbe1855174ebc9a0f225ab67616d00001e028a05cc3f101aa4d291d79826ab67616d00001e02bb6c02c9b25efac2052702cf",
+    "trackCount": 8,
+    "imageUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da846f0e51be2af41740c9712e6d",
     "spotifyUrl": "https://open.spotify.com/playlist/5bjnoQqgPylfMkiBcX53dt",
     "avgEnergy": null,
     "avgValence": null,
-    "avgTempo": 129.8383,
-    "avgDanceability": 0.407,
+    "avgTempo": null,
+    "avgDanceability": null,
     "avgAcousticness": null,
     "avgInstrumentalness": null,
     "avgLoudness": null,
-    "majorPercentage": 0,
+    "majorPercentage": null,
     "decadeBreakdown": {
-      "2010s": 0.4286,
-      "2020s": 0.4286,
-      "2000s": 0.1429
+      "2010s": 0.375,
+      "2020s": 0.5,
+      "2000s": 0.125
     },
-    "dominantDecade": "2010s",
+    "dominantDecade": "2020s",
     "topGenres": [
       "folk/country",
       "other",
-      "electronic"
+      "rock"
     ],
-    "avgPopularity": 60,
-    "uniqueArtistCount": 7,
-    "audioFeaturesSource": "acousticbrainz",
-    "abCoverage": 0.1429
+    "avgPopularity": 61,
+    "uniqueArtistCount": 8
   }
 ]
