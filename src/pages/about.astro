@@ -15,7 +15,7 @@ import peruPhoto from '../assets/photos/peru.jpg';
     <section class="intro">
       <div class="photo-pin">
         <Image src={peruPhoto} alt="Zoe in Peru"
-               width={440} height={587}
+               width={880}
                format="webp"
                loading="eager" />
       </div>
@@ -37,9 +37,7 @@ import peruPhoto from '../assets/photos/peru.jpg';
         </p>
         <p>
           i love classic novels, movies (think: A24 oscar bait, but open to all
-          genres), and obsessively tracking my health data on Garmin. i like to predict
-          my sleep score before checking in the morning to see how accurate my
-          self-assessment is.
+          genres), and obsessively tracking my health data on Garmin.
         </p>
         <p>
           i worked as a trip leader taking groups of students on backpacking
@@ -270,7 +268,7 @@ import peruPhoto from '../assets/photos/peru.jpg';
   .photo-pin {
     float: right;
     margin: 0 0 1.5rem 2.5rem;
-    width: 220px;
+    width: 280px;
     background: var(--color-paper);
     padding: 10px 10px 36px;
     border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
@@ -294,9 +292,7 @@ import peruPhoto from '../assets/photos/peru.jpg';
   .photo-pin img {
     display: block;
     width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    object-position: center top;
+    height: auto;
   }
 
   .intro-text {
@@ -594,14 +590,13 @@ import peruPhoto from '../assets/photos/peru.jpg';
     /* Photo: centered, capped height — not full-width portrait */
     .photo-pin {
       float: none;
-      width: 180px;
+      width: 240px;
       margin: 0 auto 2rem;
       transform: rotate(1.5deg);
     }
 
     .photo-pin img {
-      aspect-ratio: 3 / 4;
-      max-height: 220px;
+      height: auto;
     }
 
     .intro-text {
