@@ -8,6 +8,7 @@ const DATA_W = VB_W - PAD * 2;
 const DATA_H = VB_H - PAD * 2;
 
 // ── Data ranges ───────────────────────────────────────────────────────────────
+// Observed ranges as of May 2026 — update if any playlist falls outside these bounds
 const TEMPO_MIN = 105.5, TEMPO_MAX = 151.5;
 const DANCE_MIN = 0.405, DANCE_MAX = 0.521;
 const POP_MIN   = 13,    POP_MAX   = 60;
@@ -628,7 +629,7 @@ const chartXs = chartPoints.map(p => p.x);
     background: rgba(30,22,18,0.06); color: rgba(30,22,18,0.65);
     border: 1px solid rgba(30,22,18,0.1);
   }
-  .tag-decade { background: rgba(91,143,168,0.12); color: #3a6e88; border-color: rgba(91,143,168,0.2); }
+  .tag-decade { background: rgba(91,143,168,0.12); color: var(--color-blue-dark); border-color: rgba(91,143,168,0.2); }
 
   .expand-btn {
     font-size: 0.78rem;
@@ -661,7 +662,7 @@ const chartXs = chartPoints.map(p => p.x);
   .track-name   { font-size: 0.78rem; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .track-artist { font-size: 0.67rem; color: rgba(30,22,18,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .track-badge  { font-size: 0.6rem; padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
-                  background: rgba(91,143,168,0.12); color: #3a6e88; }
+                  background: rgba(91,143,168,0.12); color: var(--color-blue-dark); }
 
   /* ── Mobile year strip (hidden on desktop) ──────────────────────────────── */
   .mobile-year-strip { display: none; }
