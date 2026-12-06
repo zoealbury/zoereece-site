@@ -17,17 +17,34 @@ const MAJOR_CHART_MIN = 0.5, MAJOR_CHART_MAX = 1.0;
 function norm(v: number, min: number, max: number) {
   return Math.max(0, Math.min(1, (v - min) / (max - min)));
 }
-function barW(v: number, min: number, max: number) {
-  return (norm(v, min, max) * 100).toFixed(1);
+function barW(v: number | null, min: number, max: number) {
+  return v == null ? '0' : (norm(v, min, max) * 100).toFixed(1);
 }
+
+// Months with no audio-feature data store null, which norm() would pin to the
+// chart floor. Bridge each gap with the average of its nearest known neighbours.
+function bridgeNulls(vals: (number | null)[]): number[] {
+  return vals.map((v, i) => {
+    if (v != null) return v;
+    let prev: number | null = null, next: number | null = null;
+    for (let j = i - 1; j >= 0 && prev == null; j--) prev = vals[j];
+    for (let j = i + 1; j < vals.length && next == null; j++) next = vals[j];
+    if (prev != null && next != null) return (prev + next) / 2;
+    return (prev ?? next ?? 0);
+  });
+}
+const tempoVals = bridgeNulls(index.map(p => p.avgTempo));
+const majorVals = bridgeNulls(index.map(p => p.majorPercentage));
+const danceVals = bridgeNulls(index.map(p => p.avgDanceability));
+const popVals   = bridgeNulls(index.map(p => p.avgPopularity));
 
 // ── Chart points (4 lines) ────────────────────────────────────────────────────
 const chartPoints = index.map((p, i) => {
   const x      = PAD + (i / (index.length - 1)) * DATA_W;
-  const tempoY = PAD + (1 - norm(p.avgTempo,        TEMPO_MIN,       TEMPO_MAX))       * DATA_H;
-  const majorY = PAD + (1 - norm(p.majorPercentage, MAJOR_CHART_MIN, MAJOR_CHART_MAX)) * DATA_H;
-  const danceY = PAD + (1 - norm(p.avgDanceability, DANCE_MIN,       DANCE_MAX))       * DATA_H;
-  const popY   = PAD + (1 - norm(p.avgPopularity,   POP_MIN,         POP_MAX))         * DATA_H;
+  const tempoY = PAD + (1 - norm(tempoVals[i], TEMPO_MIN,       TEMPO_MAX))       * DATA_H;
+  const majorY = PAD + (1 - norm(majorVals[i], MAJOR_CHART_MIN, MAJOR_CHART_MAX)) * DATA_H;
+  const danceY = PAD + (1 - norm(danceVals[i], DANCE_MIN,       DANCE_MAX))       * DATA_H;
+  const popY   = PAD + (1 - norm(popVals[i],   POP_MIN,         POP_MAX))         * DATA_H;
   return { x, tempoY, majorY, danceY, popY };
 });
 
@@ -45,8 +62,12 @@ function buildSegs(key: 'majorY' | 'danceY'): Seg[] {
 const brightnessSegs = buildSegs('majorY');
 const danceSegs      = buildSegs('danceY');
 
+// ── Date range labels (derived from data so they never go stale) ──────────────
+const latest = index[index.length - 1];
+const latestShort = `${latest.name.split(' ')[0].slice(0, 3)} ${latest.year}`; // e.g. "oct 2026"
+
 // ── Year positions + sidebar ──────────────────────────────────────────────────
-const YEARS = [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+const YEARS = [...new Set(index.map(p => p.year))];
 const yearLabelXs = YEARS.map(y => {
   const i = index.findIndex(p => p.year === y);
   return i === -1 ? null : { year: y, x: (PAD + (i / (index.length-1)) * DATA_W).toFixed(1) };
@@ -122,7 +143,7 @@ const chartXs = chartPoints.map(p => p.x);
 
 <Layout
   title="Playlist Time Machine - Zoe Reece"
-  description="114 months of spotify playlists, visualized. december 2016 to now."
+  description={`${index.length} months of spotify playlists, visualized. december 2016 to now.`}
   ogImage="https://zoereece.dev/og-playlist.jpg"
 >
   <main class="playlist-page">
@@ -137,7 +158,7 @@ const chartXs = chartPoints.map(p => p.x);
       <!-- ── Arc Chart ─────────────────────────────────────────────────── -->
       <section class="arc-section">
         <div class="arc-header">
-          <div class="arc-label">how my listening has changed · dec 2016 → may 2026</div>
+          <div class="arc-label">how my listening has changed · dec 2016 → {latestShort}</div>
           <div class="chart-toggles">
             <button class="chart-toggle active" data-line="tempo"
                     style="color:#C85A3A;border-color:#C85A3A">tempo</button>
@@ -355,21 +376,21 @@ const chartXs = chartPoints.map(p => p.x);
                       <div class="bar-track">
                         <div class="bar-fill" style={`width:${barW(p.avgTempo,TEMPO_MIN,TEMPO_MAX)}%;background:rgba(30,22,18,0.35)`} />
                       </div>
-                      <span class="bar-value">{Math.round(p.avgTempo)} bpm</span>
+                      <span class="bar-value">{p.avgTempo == null ? 'n/a' : `${Math.round(p.avgTempo)} bpm`}</span>
                     </div>
                     <div class="bar-row">
                       <span class="bar-label">mood</span>
                       <div class="bar-track">
-                        <div class="bar-fill" style={`width:${(p.majorPercentage*100).toFixed(1)}%;background:#5B8FA8`} />
+                        <div class="bar-fill" style={`width:${((p.majorPercentage ?? 0)*100).toFixed(1)}%;background:#5B8FA8`} />
                       </div>
-                      <span class="bar-value">{Math.round(p.majorPercentage*100)}% major</span>
+                      <span class="bar-value">{p.majorPercentage == null ? 'n/a' : `${Math.round(p.majorPercentage*100)}% major`}</span>
                     </div>
                     <div class="bar-row">
                       <span class="bar-label">danceability</span>
                       <div class="bar-track">
                         <div class="bar-fill" style={`width:${barW(p.avgDanceability,DANCE_MIN,DANCE_MAX)}%;background:#D4A847`} />
                       </div>
-                      <span class="bar-value">{Math.round(p.avgDanceability * 100)}</span>
+                      <span class="bar-value">{p.avgDanceability == null ? 'n/a' : Math.round(p.avgDanceability * 100)}</span>
                     </div>
                     <div class="bar-row">
                       <span class="bar-label">popularity</span>
@@ -787,11 +808,16 @@ const chartXs = chartPoints.map(p => p.x);
     hairline.setAttribute('x2', chartXs[closest]);
     hairline.style.display = '';
 
-    const warn = m.coverage < 0.3 ? ' <span class="tt-warn">· limited data</span>' : '';
+    const noAudio = m.tempo == null;
+    const warn = noAudio ? ' <span class="tt-warn">· no audio data yet</span>'
+      : m.coverage < 0.3 ? ' <span class="tt-warn">· limited data</span>' : '';
+    const stats = noAudio
+      ? `pop ${m.pop}/100`
+      : `${Math.round(m.tempo)} bpm · ${Math.round(m.major * 100)}% major · dance ${m.dance.toFixed(2)} · pop ${m.pop}/100`;
     arcTip.innerHTML =
       `<div class="tt-month">${m.name}${warn}</div>` +
       (m.description ? `<div class="tt-loc">${m.description}</div>` : '') +
-      `<div class="tt-stats">${Math.round(m.tempo)} bpm · ${Math.round(m.major * 100)}% major · dance ${m.dance.toFixed(2)} · pop ${m.pop}/100</div>`;
+      `<div class="tt-stats">${stats}</div>`;
 
     const pct  = (e.clientX - rect.left) / rect.width;
     const relX = e.clientX - rect.left;
