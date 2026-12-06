@@ -13,9 +13,10 @@
     "fetch-spotify": "node --env-file=.env scripts/fetch-spotify.js",
     "refresh-spotify": "node --env-file=.env scripts/refresh-spotify.js",
     "apply-audio-features": "node --env-file=.env scripts/fetch-audio-features.js --apply-only",
-    "refresh": "npm run refresh-spotify && npm run apply-audio-features && npm run copy-playlists",
+    "refresh": "npm run refresh-spotify && npm run fetch-reccobeats -- --recent 3 && npm run apply-audio-features && npm run copy-playlists",
     "fetch-mbids": "node --env-file=.env scripts/fetch-mbids.js",
     "fetch-audio-features": "node --env-file=.env scripts/fetch-audio-features.js",
+    "fetch-reccobeats": "node --env-file=.env scripts/fetch-reccobeats.js",
     "copy-playlists": "node scripts/copy-to-public.js",
     "fetch-census": "node --env-file=.env scripts/fetch-census.js"
   },

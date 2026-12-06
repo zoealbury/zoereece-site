@@ -14,6 +14,7 @@ const DATA_DIR   = path.resolve(__dirname, '../src/data')
 const CACHE_DIR  = path.resolve(__dirname, 'cache')
 const MBID_FILE  = path.join(CACHE_DIR, 'isrc-to-mbid.json')
 const AB_FILE    = path.join(CACHE_DIR, 'ab-features-cache.json')
+const RECCO_FILE = path.join(CACHE_DIR, 'recco-features-cache.json') // written by fetch-reccobeats.js
 
 const AB_BASE   = 'https://acousticbrainz.org/api/v1'
 const RATE_MS   = 1000
@@ -284,23 +285,13 @@ function recomputeAudioAverages(tracks) {
   }
 }
 
-async function phaseB(isrcToMbid, abCache) {
+async function phaseB(isrcToMbid, abCache, reccoCache) {
   // Build ISRC → features lookup
   const isrcFeatures = new Map()
   for (const [isrc, mbid] of Object.entries(isrcToMbid)) {
     if (mbid && abCache[mbid]) isrcFeatures.set(isrc, abCache[mbid])
   }
-  log(`Feature lookup ready: ${isrcFeatures.size} ISRCs with data`)
-
-  // Normalise raw Essentia danceability (0–~3 scale) to 0–1 using observed max
-  const danceVals = [...isrcFeatures.values()].map(f => f.danceability).filter(v => v != null)
-  const danceMax = danceVals.length ? Math.max(...danceVals) : 1
-  log(`Danceability normalisation: dividing by observed max ${danceMax.toFixed(3)}`)
-  for (const feat of isrcFeatures.values()) {
-    if (feat.danceability != null) {
-      feat.danceability = Math.round(feat.danceability / danceMax * 10000) / 10000
-    }
-  }
+  log(`Feature lookup ready: ${isrcFeatures.size} AcousticBrainz ISRCs, ${Object.keys(reccoCache).length} ReccoBeats ISRCs`)
 
   const playlistDir = path.join(DATA_DIR, 'playlists')
   const files = (await fs.readdir(playlistDir)).filter(f => f.endsWith('.json')).sort()
@@ -308,49 +299,58 @@ async function phaseB(isrcToMbid, abCache) {
 
   for (const f of files) {
     const playlist = JSON.parse(await fs.readFile(path.join(playlistDir, f), 'utf8'))
-    let enriched = 0
+    let fromRecco = 0, fromAb = 0
 
     playlist.tracks = playlist.tracks.map(track => {
-      const feat = track.isrc ? isrcFeatures.get(track.isrc) : null
-      if (!feat) return track
-      enriched++
+      const recco = track.isrc ? reccoCache[track.isrc] : null
+      const ab    = track.isrc ? isrcFeatures.get(track.isrc) : null
+      if (!recco && !ab) return track
+
+      // AB-specific mood fields are kept whenever AB has the song (unused on the site)
+      const abMoods = ab ? {
+        timbre:         ab.timbre         ?? null,
+        moodHappy:      ab.moodHappy      ?? null,
+        moodSad:        ab.moodSad        ?? null,
+        moodAggressive: ab.moodAggressive ?? null,
+        moodRelaxed:    ab.moodRelaxed    ?? null,
+        moodParty:      ab.moodParty      ?? null,
+        moodElectronic: ab.moodElectronic ?? null,
+        moodAcoustic:   ab.moodAcoustic   ?? null,
+      } : {}
+
+      if (recco) {
+        fromRecco++
+        return { ...track, ...recco, ...abMoods }
+      }
+
+      // AB fallback: only tempo and key are comparable to ReccoBeats/Spotify values.
+      // AB danceability/mood probabilities measure different things, so leave those null.
+      fromAb++
       return {
         ...track,
-        // Mapped Spotify-equivalent fields
-        energy:           feat.energy           ?? null,
-        valence:          feat.valence          ?? null,
-        tempo:            feat.tempo            ?? null,
-        danceability:     feat.danceability     ?? null,
-        acousticness:     feat.acousticness     ?? null,
-        instrumentalness: feat.instrumentalness ?? null,
-        loudness:         feat.loudness         ?? null,
-        mode:             feat.mode             ?? null,
-        key:              feat.key              ?? null,
-        // New AB-specific mood fields
-        timbre:           feat.timbre           ?? null,
-        moodHappy:        feat.moodHappy        ?? null,
-        moodSad:          feat.moodSad          ?? null,
-        moodAggressive:   feat.moodAggressive   ?? null,
-        moodRelaxed:      feat.moodRelaxed      ?? null,
-        moodParty:        feat.moodParty        ?? null,
-        moodElectronic:   feat.moodElectronic   ?? null,
-        moodAcoustic:     feat.moodAcoustic     ?? null,
+        tempo: ab.tempo ?? null, mode: ab.mode ?? null, key: ab.key ?? null,
+        danceability: null, energy: null, valence: null, acousticness: null,
+        instrumentalness: null, loudness: null,
+        ...abMoods,
       }
     })
 
+    const enriched = fromRecco + fromAb
+    // Field name predates ReccoBeats: share of tracks with audio data from either source
     const abCoverage = playlist.tracks.length
       ? Math.round(enriched / playlist.tracks.length * 10000) / 10000
       : 0
 
     const audioAverages = recomputeAudioAverages(playlist.tracks)
+    const sources = [fromRecco && 'reccobeats', fromAb && 'acousticbrainz'].filter(Boolean)
     Object.assign(playlist, audioAverages, {
-      audioFeaturesSource: enriched > 0 ? 'acousticbrainz' : null,
+      audioFeaturesSource: sources.length ? sources.join('+') : null,
       abCoverage,
     })
 
     await writePlaylistFile(DATA_DIR, playlist)
     updatedIndex.push(buildIndexEntry(playlist))
-    log(`  ${playlist.slug}: ${enriched}/${playlist.tracks.length} tracks enriched (${Math.round(abCoverage * 100)}%)`)
+    log(`  ${playlist.slug}: ${enriched}/${playlist.tracks.length} tracks enriched (${Math.round(abCoverage * 100)}%; ${fromRecco} recco, ${fromAb} ab)`)
   }
 
   await writePlaylistsIndex(DATA_DIR, updatedIndex)
@@ -407,9 +407,16 @@ async function main() {
     }
   }
 
+  let reccoCache = {}
+  try {
+    reccoCache = JSON.parse(await fs.readFile(RECCO_FILE, 'utf8'))
+  } catch {
+    warn('No ReccoBeats cache found. Run `npm run fetch-reccobeats` for post-2022 coverage.')
+  }
+
   // Phase B
   log('--- Phase B: applying features to playlist JSONs ---')
-  await phaseB(isrcToMbid, abCache)
+  await phaseB(isrcToMbid, abCache, reccoCache)
 
   log('Done.')
 }

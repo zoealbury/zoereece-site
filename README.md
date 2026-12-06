@@ -34,8 +34,13 @@ Run these scripts manually whenever you need to update, then commit and push.
 
 **Important:** `refresh-spotify` overwrites the playlist JSON with a fresh Spotify snapshot,
 which resets all audio features (tempo, mood, danceability) to null since Spotify blocks that API.
-Always follow up with `apply-audio-features` to re-apply the cached AcousticBrainz data.
-The `refresh` script chains all three steps automatically.
+Always follow up with `apply-audio-features` to re-apply the cached audio data.
+The `refresh` script chains all the steps automatically.
+
+Audio features come from two free sources, cached in `scripts/cache/` (gitignored):
+- **ReccoBeats** (primary): Spotify-style values, covers new releases. Fetched with `npm run fetch-reccobeats`.
+  Songs it hasn't analysed yet aren't cached, so re-running later picks them up.
+- **AcousticBrainz** (fallback, tempo and key only): frozen since 2022, so it only knows older songs.
 
 **When you add a new monthly playlist to Spotify:**
 ```bash
@@ -44,7 +49,10 @@ git add src/data/ public/data/playlists/
 git commit -m "Add [month year] playlist"
 git push
 ```
-`refresh` = refresh-spotify (finds latest slug) + apply-audio-features + copy-playlists, all in one.
+`refresh` = refresh-spotify (finds latest slug) + fetch-reccobeats for the last 3 months + apply-audio-features + copy-playlists, all in one.
+
+`refresh-spotify` only grabs the newest month. If you skipped refreshing for a while, backfill each missed month with
+`npm run refresh-spotify -- --slug YYYY-MM`, then run `npm run fetch-reccobeats` (all months) and `npm run apply-audio-features`.
 
 **When you change the cover or description of an older playlist:**
 ```bash
