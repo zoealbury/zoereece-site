@@ -4,6 +4,10 @@ import ProjectGrid from '../components/ProjectGrid.astro';
 import StitchDivider from '../components/StitchDivider.astro';
 import { Image } from 'astro:assets';
 import heroPhoto from '../assets/photos/nature-headshot.jpg';
+import playlists from '../data/playlists-index.json';
+
+// Embed whichever monthly playlist is newest, so this updates with `npm run refresh`
+const latestPlaylistId = playlists[playlists.length - 1].spotifyUrl.split('/').pop();
 ---
 <Layout
   title="Zoe Reece"
@@ -34,7 +38,7 @@ import heroPhoto from '../assets/photos/nature-headshot.jpg';
     <section class="listening">
       <p class="listening-label">what i've been listening to lately</p>
       <iframe
-        src="https://open.spotify.com/embed/playlist/5bjnoQqgPylfMkiBcX53dt?utm_source=generator"
+        src={`https://open.spotify.com/embed/playlist/${latestPlaylistId}?utm_source=generator`}
         width="100%"
         height="152"
         style="border: none;"
